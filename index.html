@@ -157,12 +157,12 @@ tickDrop();setInterval(tickDrop,1000);
 </script>
 <div class="bottomNav">
 <a href="#" onclick="document.querySelector('nav').classList.toggle('show');window.scrollTo({top:0,behavior:'smooth'});return false"><span>☰</span>Menu</a>
-<a href="shop.html"><span>▦</span>Toko</a>
+<div class="bottomNav">
+<a href="#" onclick="document.querySelector('nav').classList.toggle('show');window.scrollTo({top:0,behavior:'smooth'});return false"><span>☰</span>Menu</a>
+<a href="shop.html"><span>▦</span>Shop</a>
 <a href="index.html"><span>⌂</span>Home</a>
-<a href="cart.html"><span>🛒</span>Keranjang</a>
+<a href="cart.html"><span>🛒</span>Bag</a>
 <a href="akun.html"><span>👤</span>Akun</a>
-</div></body><script>
-var u=JSON.parse(localStorage.getItem('aerthorn_user')||'null');
-if(u)document.getElementById('akunLink').innerText=u.nama.split(' ')[0].toUpperCase();
+</div>
 </script>
 </html>
