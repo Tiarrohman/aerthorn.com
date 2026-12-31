@@ -49,6 +49,12 @@ footer p { color:#888; font-size:12px; line-height:2; }
 }
 @media(max-width:380px){ .product-grid { grid-template-columns:1fr; } }
 .size-btn.selected{background:#000!important;color:#fff!important;border-color:#000!important}</style>
+/* SENSOR SEBELUM PO - hapus blok ini pas open PO */
+.sensor{position:relative;overflow:hidden}
+.sensor img{filter:blur(16px);transform:scale(1.15)}
+.sensor::after{content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
+#p-price{filter:blur(6px)}
+</style>
 </head>
 <body>
 <header>
@@ -69,8 +75,7 @@ footer p { color:#888; font-size:12px; line-height:2; }
 
     <div class="product-card">
         
-      <img id="p-img" src="jaket-wanita.jpeg" alt="ANTLER Shell Men">
-      <div class ="product-info">
+<div class="sensor"><img id="p-img" src="jaket-wanita.jpeg" alt=""></div>      <div class ="product-info">
         <small id="p-cat">MEN COLLECTION</small>
         <h3 id="p-name">ANTLER SHELL MEN</h3>
         <div class="price" id="p-price">Rp 1.199.000</div>

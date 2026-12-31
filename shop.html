@@ -26,6 +26,11 @@ nav a:hover, nav a.active { color:#fff; }
 .product-info small { color:#999; letter-spacing:2px; }
 .product-info h3 { margin:12px 0; font-size:17px; font-weight:normal; letter-spacing:1px; }
 .price { color:#ccc; font-size:14px; }
+/* SENSOR SEBELUM PO - hapus blok ini pas open PO */
+.sensor{position:relative;overflow:hidden}
+.sensor img{filter:blur(16px);transform:scale(1.15)}
+.sensor::after{content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
+.price{filter:blur(6px)}
 .desc { color:#888; font-size:12px; line-height:1.7; margin-top:10px; }
 .size-label { color:#999; font-size:10px; letter-spacing:2px; margin:18px 0 8px; }
 .sizes { display:flex; gap:8px; }
@@ -87,8 +92,7 @@ footer p { color:#888; font-size:12px; line-height:2; }
   const grid = document.getElementById('productGrid');
   grid.innerHTML = ambilProduk().map(p => `
     <div class="product-card">
-      <img src="${p.gambar}" alt="${p.nama}" onclick="location.href='product.html?id=${p.slug}'">
-      <div class="product-info">
+<div class="sensor"><img src="${p.gambar}" alt="${p.nama}"></div>      <div class="product-info">
         <small>${p.koleksi}</small>
         <div style="font-size:11px;font-weight:800;letter-spacing:1px;margin:6px 0">${PRODUK_LIMITED.includes(p.slug)?'LIMITED DROP · PRE-ORDER':'PRE-ORDER'}</div>
         <h3>${p.nama}</h3>

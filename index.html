@@ -37,6 +37,11 @@ nav a:hover { color:white; }
 .product-info small { color:#999; letter-spacing:2px; }
 .product-info h3 { margin:12px 0; font-size:17px; font-weight:normal; letter-spacing:1px; }
 .price { color:#ccc; font-size:14px; }
+/* SENSOR SEBELUM PO - hapus blok ini pas open PO */
+.sensor{position:relative;overflow:hidden}
+.sensor img{filter:blur(16px);transform:scale(1.15)}
+.sensor::after{content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
+.price{filter:blur(6px)}
 .buy-button { display:block; width:100%; margin-top:20px; padding:13px; text-align:center; border:1px solid #666; background:transparent; color:white; font-size:11px; letter-spacing:2px; cursor:pointer; }
 .buy-button:hover { background:white; color:black; }
 .limited { padding:100px 20px; text-align:center; background:#111; border-top:1px solid #292929; border-bottom:1px solid #292929; }
@@ -145,8 +150,7 @@ dc.textContent=h+' Hari : '+String(j).padStart(2,'0')+' Jam : '+String(m).padSta
 tickDrop();setInterval(tickDrop,1000);
   grid.innerHTML = ambilProduk().map(p => `
     <div class="product-card">
-      <img src="${p.gambar}" alt="${p.nama}">
-      <div class="product-info">
+<div class="sensor"><img src="${p.gambar}" alt="${p.nama}"></div>      <div class="product-info">
         <small>${p.koleksi}</small>
         <h3>${p.nama}</h3>
         <div class="price">${formatRupiah(p.harga)}</div>
