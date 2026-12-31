@@ -8,10 +8,8 @@ function simpanCart(){
 function updateBag(){
   cart = JSON.parse(localStorage.getItem('aerthorn_cart') || '[]');
   let total = cart.reduce((sum, item) => sum + item.qty, 0);
-  let el = document.getElementById('cart-count');
-  if(el) el.innerText = total;
+ document.querySelectorAll('#cart-count').forEach(e => e.innerText = total);
 }
-
 function pilihUkuran(btn){
   let grup = btn.parentElement.querySelectorAll('.size-btn');
   grup.forEach(b => b.classList.remove('selected'));
