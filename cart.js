@@ -8,8 +8,7 @@ function simpanCart(){
 function updateBag(){
   cart = JSON.parse(localStorage.getItem('aerthorn_cart') || '[]');
   let total = cart.reduce((sum, item) => sum + item.qty, 0);
- document.querySelectorAll('#cart-count').forEach(e => e.innerText = total);
-}
+document.querySelectorAll('#cart-count').forEach(e=>{e.innerText=total;if(e.classList.contains('cart-badge'))e.style.display=total>0?'flex':'none';});}
 function pilihUkuran(btn){
   let grup = btn.parentElement.querySelectorAll('.size-btn');
   grup.forEach(b => b.classList.remove('selected'));
