@@ -52,7 +52,7 @@ footer p { color:#888; font-size:12px; line-height:2; }
 /* SENSOR SEBELUM PO - hapus blok ini pas open PO */
 .sensor{position:relative;overflow:hidden}
 .sensor img{filter:blur(16px);transform:scale(1.15)}
-.sensor::after{content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
+.sensor::after{pointer-events:none;content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
 #p-price{filter:blur(6px)}
 </style>
 </head>
