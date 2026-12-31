@@ -67,9 +67,10 @@ header{flex-wrap:wrap;padding:12px 16px;gap:10px}
 .logo img{height:30px!important}
 nav{position:static!important;transform:none!important;order:3;width:100%;display:flex;justify-content:space-between}
 nav a{margin:0;font-size:11px;letter-spacing:1px}
-#akunLink,#langBtn{display:none!important}
+#langBtn{display:none!important}
+#akunLink{padding:6px 8px;font-size:10px;letter-spacing:1px}
 .logo{order:1}
-.tools{margin-left:auto;order:2;width:auto}
+.tools{display:flex;align-items:center;gap:8px;margin-left:auto;order:2;width:auto}
 }
  </style>
 </head>
@@ -84,7 +85,7 @@ nav a{margin:0;font-size:11px;letter-spacing:1px}
 <div class="tools"><button style="font-size:28px;line-height:1;margin:0 12px" onclick="toggleSearch()">⌕</button><button id="langBtn" onclick="toggleLang()">EN</button></div>
 
  <a href="akun.html" class="cart" id="akunLink">AKUN</a>
- <a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a></header>
+ <a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a></div>
 </header><div id="searchBar" style="display:none;background:#111;padding:14px 6%"><input id="searchInput" placeholder="Cari produk..." style="width:100%;padding:12px;background:#000;color:#fff;border:1px solid #444" onkeydown="if(event.key=='Enter')doSearch()"></div>
 <section class="hero" id="home">
  <div class="hero-content">
