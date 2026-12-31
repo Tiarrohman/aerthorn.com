@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verifikasi AERTHORN</title><style>body{font-family:Arial,sans-serif;background:#0a0a0a;color:#eee;margin:0;padding:24px;text-align:center}h1{letter-spacing:3px}input,button{padding:10px;margin:4px}button{background:#fff;border:0;cursor:pointer;font-weight:bold}.ok{color:#4ade80;font-size:28px;letter-spacing:2px}.no{color:#f87171;font-size:24px;letter-spacing:2px}#hasil{margin-top:20px;border:1px solid #333;padding:20px;display:none}</style></head><body><h1>VERIFIKASI PRODUK</h1><p>Masukkan kode unik di label jaket kamu</p><input id="kode" placeholder="Contoh: ATH-7K2P9"><button onclick="cek()">Cek</button><div id="hasil"></div><script>
+let db=JSON.parse(localStorage.getItem('aerthorn_produk')||'null');
+if(!db){db=[{kode:'ATH-7K2P9',produk:'Jaket Aerthorn Wanita',pemilik:'',wa:''},{kode:'ATH-3M8QX',produk:'Jaket Aerthorn Wanita',pemilik:'',wa:''},{kode:'ATH-9R4TZ',produk:'Jaket Aerthorn Wanita',pemilik:'',wa:''}];simpan();}
+function simpan(){localStorage.setItem('aerthorn_produk',JSON.stringify(db));}
+let sekarang=null;
+function cek(){let k=document.getElementById('kode').value.trim().toUpperCase();sekarang=db.find(x=>x.kode==k);let h=document.getElementById('hasil');h.style.display='block';
+if(!sekarang){h.innerHTML='<div class="no">TIDAK DITEMUKAN</div><p>Kode '+k+' tidak ada di database AERTHORN.</p>';return;}
+let qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(location.href.split('?')[0]+'?kode='+sekarang.kode);
+h.innerHTML='<div class="ok">✓ AUTHENTIC</div><p>'+sekarang.produk+'<br>Kode: '+sekarang.kode+'</p><img src="'+qr+'">'+(sekarang.pemilik?'<p>Sudah diklaim oleh <b>'+sekarang.pemilik+'</b></p>':'<p>Belum diklaim. Klaim sebagai milikmu:</p><input id="nama" placeholder="Nama"><input id="wa" placeholder="No WA"><button onclick="klaim()">Klaim Kepemilikan</button>');}
+function klaim(){let n=document.getElementById('nama').value.trim(),w=document.getElementById('wa').value.trim();if(!n||!w)return alert('Isi nama dan WA dulu');sekarang.pemilik=n;sekarang.wa=w;simpan();alert('Berhasil diklaim atas nama '+n);cek();}
+let dariQR=new URLSearchParams(location.search).get('kode');if(dariQR){document.getElementById('kode').value=dariQR;cek();}
+</script></body></html>

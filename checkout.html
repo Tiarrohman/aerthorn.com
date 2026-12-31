@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout - AERTHORN</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px 16px;color:#111}
+label{display:block;margin:16px 0 6px;font-weight:bold;font-size:14px}
+input,textarea,select{width:100%;padding:12px;box-sizing:border-box;border:1px solid #999;border-radius:6px;font-size:15px}
+.radio{display:block;font-weight:normal;margin:8px 0}
+.radio input{width:auto}
+button{width:100%;padding:16px;margin-top:24px;background:#111;color:#fff;border:0;font-size:16px;letter-spacing:1px;cursor:pointer}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ddd;font-size:14px}
+.total{font-weight:bold;font-size:17px;margin-top:14px}
+body{background:#0a0a0a;color:#fff}label{color:#fff}input,textarea,select{background:#111;color:#fff;border-color:#444}.item{border-color:#333}h1{letter-spacing:4px}button{background:#fff;color:#000}button{color:#000!important;font-weight:bold;letter-spacing:2px}button{opacity:1!important}</style>
+</head>
+<body>
+<h1>CHECKOUT</h1>
+<div id="ringkasan"></div>
+<div class="total" id="total"></div>
+
+<label>Nama pembeli</label>
+<input id="nama" placeholder="Nama lengkap">
+<label>Nomor WhatsApp</label>
+<input id="wa" placeholder="08xxxxxxxxxx" inputmode="tel">
+<label>Alamat lengkap</label>
+<textarea id="alamat" rows="4" placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, kode pos"></textarea>
+
+<label>Pilihan pengiriman</label>
+<select id="kirim" onchange="hitung()">
+<option value="15000">Reguler - Rp15.000</option>
+<option value="30000">Express - Rp30.000</option>
+<option value="50000">Same Day - Rp50.000</option>
+</select>
+
+<label>Metode pembayaran</label>
+<label class="radio"><input type="radio" name="bayar" value="Transfer Bank" checked> Transfer Bank</label>
+<label class="radio"><input type="radio" name="bayar" value="QRIS"> QRIS</label>
+<label class="radio"><input type="radio" name="bayar" value="E-Wallet"> E-Wallet</label>
+<label class="radio"><input type="radio" name="bayar" value="COD"> COD</label>
+
+<button onclick="konfirmasi()">KONFIRMASI PESANAN</button>
+
+<script>
+let cart=JSON.parse(localStorage.getItem('aerthorn_cart')||'[]');
+let rp=n=>'Rp'+n.toLocaleString('id-ID');
+function subtotal(){return cart.reduce((s,i)=>s+i.harga*i.qty,0)}
+function hitung(){
+ document.getElementById('ringkasan').innerHTML=
+  cart.length?cart.map(i=>`<div class="item"><span>${i.nama} (${i.ukuran}) x${i.qty}</span><span>${rp(i.harga*i.qty)}</span></div>`).join('')
+  :'<p>Keranjang kosong.</p>';
+ let ongkir=+document.getElementById('kirim').value;
+ document.getElementById('total').innerText='Total: '+rp(subtotal()+ongkir);
+}
+function konfirmasi(){
+ let nama=document.getElementById('nama').value.trim();
+ let wa=document.getElementById('wa').value.trim();
+ let alamat=document.getElementById('alamat').value.trim();
+ if(!cart.length)return alert('Keranjang kosong');
+ if(!nama||!wa||!alamat)return alert('Isi nama, nomor WhatsApp, dan alamat dulu');
+if(!/^(\+62|62|0)8\d{7,12}$/.test(wa.replace(/[\s-]/g,'')))return alert('Nomor WhatsApp tidak valid'); localStorage.setItem('aerthorn_alamat',JSON.stringify({nama,wa,alamat}));
+ let k=document.getElementById('kirim');
+ let bayar=document.querySelector('input[name=bayar]:checked').value;
+ let orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');
+orders.unshift({id:Date.now(),tanggal:new Date().toLocaleString('id-ID'),items:cart,total:subtotal()+ +k.value,bayar,status:'Menunggu konfirmasi',nama,wa,alamat,resi:''});
+localStorage.setItem('aerthorn_orders',JSON.stringify(orders));
+
+ let pesan=['*PESANAN BARU AERTHORN*','',
+...cart.map(i=>'- '+i.nama+' ('+i.ukuran+') x'+i.qty+' = '+rp(i.harga*i.qty)),
+'','Nama: '+nama,'WhatsApp: '+wa,'Alamat: '+alamat,
+'Pengiriman: '+k.options[k.selectedIndex].text,
+'Status: PRE-ORDER (Limited Drop)','Estimasi produksi: 30 hari setelah PO tutup',
+'Pembayaran: '+bayar,'*Total: '+rp(subtotal()+ +k.value)+'*'].join('\n');window.open('https://wa.me/6282216648314?text='+encodeURIComponent(pesan));
+ localStorage.removeItem('aerthorn_cart');
+}
+if(!cart.length)location.href='cart.html';hitung();
+</script>
+<script>
+var sesi=JSON.parse(localStorage.getItem('aerthorn_user')||'null');
+var simpan=JSON.parse(localStorage.getItem('aerthorn_alamat')||'null');
+if(simpan){
+ document.getElementById('nama').value=simpan.nama;
+ document.getElementById('wa').value=simpan.wa;
+ document.getElementById('alamat').value=simpan.alamat;
+}
+if(sesi)document.getElementById('nama').value=sesi.nama;
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin AERTHORN</title><style>body{font-family:Arial,sans-serif;background:#0a0a0a;color:#eee;margin:0;padding:24px}h1{letter-spacing:3px}.kartu{border:1px solid #333;padding:16px;margin:12px 0}select,input,button{padding:8px;margin:4px 4px 4px 0}button{background:#fff;border:0;cursor:pointer;font-weight:bold}</style></head><body><h1>ADMIN AERTHORN</h1><div id="daftar"></div><script>
+if(prompt('Password admin')!=='aerthorn123'){document.body.innerHTML='<h1>Akses ditolak</h1>';throw new Error('stop');}
+let orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');
+let tahap=['Menunggu konfirmasi','Diproses','Dikirim','Selesai'];
+document.getElementById('daftar').innerHTML=orders.length?orders.map(o=>'<div class="kartu"><b>'+new Date(o.id).toLocaleString('id-ID')+'</b><br>'+o.items.map(i=>i.nama+' x'+i.qty).join(', ')+'<br>Total Rp'+o.total.toLocaleString('id-ID')+' · '+o.bayar+(o.alamat?'<br>'+o.nama+' · '+o.wa+'<br>'+o.alamat:'')+'<br><select id="s'+o.id+'">'+tahap.map(t=>'<option'+(t==o.status?' selected':'')+'>'+t+'</option>').join('')+'</select><input id="r'+o.id+'" placeholder="Nomor resi" value="'+(o.resi||'')+'"><button onclick="simpan('+o.id+')">Simpan</button></div>').join(''):'<p>Belum ada pesanan.</p>';
+function simpan(id){let o=orders.find(x=>x.id==id);o.status=document.getElementById('s'+id).value;o.resi=document.getElementById('r'+id).value.trim();localStorage.setItem('aerthorn_orders',JSON.stringify(orders));alert('Tersimpan: '+o.status+(o.resi?' · Resi '+o.resi:''));}
+</script><h2>Kode Verifikasi Produk</h2><button onclick="buatKode()">Buat 10 Kode Baru</button><div id="kodeList"></div><script>
+let pdb=JSON.parse(localStorage.getItem('aerthorn_produk')||'[]');
+function renderKode(){document.getElementById('kodeList').innerHTML=pdb.length?pdb.map(p=>'<div class="kartu"><b>'+p.kode+'</b> · '+p.produk+'<br>'+(p.pemilik?'Diklaim: '+p.pemilik+' · '+p.wa:'Belum diklaim')+'<br><a style="color:#fff" target="_blank" href="verifikasi.html?kode='+p.kode+'">Buka QR / verifikasi</a></div>').join(''):'<p>Belum ada kode.</p>';}
+function buatKode(){let huruf='ABCDEFGHJKMNPQRSTUVWXYZ23456789';for(let i=0;i<10;i++){let k;do{k='ATH-'+Array.from({length:5},()=>huruf[Math.floor(Math.random()*huruf.length)]).join('');}while(pdb.some(p=>p.kode==k));pdb.push({kode:k,produk:'Jaket Aerthorn Wanita',pemilik:'',wa:''});}localStorage.setItem('aerthorn_produk',JSON.stringify(pdb));renderKode();alert('10 kode baru dibuat');}
+renderKode();
+</script><h2>Produk</h2>
+<div class="kartu">
+  <input id="np" placeholder="Nama produk">
+  <input id="kp" placeholder="Koleksi, misal MEN COLLECTION">
+  <input id="hp" type="number" placeholder="Harga, misal 1199000">
+  <input id="sp" type="number" placeholder="Stok">
+  <input id="gp" placeholder="Nama file gambar, misal jaket-pria.jpeg">
+  <button onclick="tambahProduk()">Tambah Produk</button>
+</div>
+<div id="produkList"></div>
+<script src="products.js"></script>
+<script>
+function renderProdukAdmin() {
+  document.getElementById('produkList').innerHTML = ambilProduk().map(p => `
+    <div class="kartu">
+      <img src="${p.gambar}" width="80">
+      <b>${p.nama}</b> (${p.koleksi})<br>
+      Harga <input id="h-${p.id}" type="number" value="${p.harga}">
+S <input id="sS-${p.id}" type="number" value="${p.stokUkuran.S}" style="width:50px">
+M <input id="sM-${p.id}" type="number" value="${p.stokUkuran.M}" style="width:50px">
+L <input id="sL-${p.id}" type="number" value="${p.stokUkuran.L}" style="width:50px">
+XL <input id="sXL-${p.id}" type="number" value="${p.stokUkuran.XL}" style="width:50px">
+XXL <input id="sXXL-${p.id}" type="number" value="${p.stokUkuran.XXL}" style="width:50px">      <button onclick="simpanProdukAdmin('${p.id}')">Simpan</button>
+      <button onclick="hapusProduk('${p.id}')">Hapus</button>
+    </div>`).join('');
+}
+function tambahProduk() {
+  const daftar = ambilProduk();
+  daftar.push({
+    id: 'p' + Date.now(),
+    nama: document.getElementById('np').value,
+    koleksi: document.getElementById('kp').value,
+    harga: Number(document.getElementById('hp').value),
+stokUkuran: {S:0, M:Number(document.getElementById('sp').value), L:0, XL:0, XXL:0},    gambar: document.getElementById('gp').value
+  });
+  simpanProduk(daftar);
+  renderProdukAdmin();
+}
+function simpanProdukAdmin(id) {
+  const daftar = ambilProduk();
+  const p = daftar.find(x => x.id === id);
+  p.harga = Number(document.getElementById('h-' + id).value);
+p.stokUkuran = {S:Number(document.getElementById('sS-'+id).value), M:Number(document.getElementById('sM-'+id).value), L:Number(document.getElementById('sL-'+id).value), XL:Number(document.getElementById('sXL-'+id).value), XXL:Number(document.getElementById('sXXL-'+id).value)};  simpanProduk(daftar);
+  alert('Tersimpan: ' + p.nama);
+}
+function hapusProduk(id) {
+  if (!confirm('Hapus produk ini?')) return;
+  simpanProduk(ambilProduk().filter(x => x.id !== id));
+  renderProdukAdmin();
+}
+renderProdukAdmin();
+</script></body></html>
