@@ -267,5 +267,42 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script> 
+<script>
+(function(){
+let kamus={
+'Only 100 pieces produced.':'Hanya 100 pcs diproduksi.',
+'Every piece carries its own unique identity.':'Setiap pcs punya identitas uniknya sendiri.',
+'Own a piece of the AERTHORN legacy.':'Miliki bagian dari warisan AERTHORN.',
+'DISCOVER THE COLLECTION':'LIHAT KOLEKSINYA',
+'EXCLUSIVE RELEASE':'RILIS EKSKLUSIF',
+'LIMITED EDITION':'EDISI TERBATAS',
+'LIMITED DROP CLOSED':'DROP TERBATAS DITUTUP',
+'Menu':'Menu','Shop':'Belanja','Home':'Beranda','Account':'Akun'
+};
+let balik={};for(let k in kamus)balik[kamus[k]]=k;
+function jalan(){
+ let id=(localStorage.getItem('aerthorn_lang')||'id')==='id';
+ let peta=id?kamus:balik;
+ let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+ while(n=w.nextNode()){
+  let t=n.nodeValue.trim();
+  if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);
+ }
+}
+let kunci=setInterval(function(){
+ for(let i=1;i<10000;i++){if(i!==kunci)clearInterval(i);}
+ jalan();
+},50);
+setTimeout(()=>clearInterval(kunci),5000);
+document.addEventListener('click',function(e){
+ let t=(e.target.innerText||'').trim();
+ if(t==='ID'||t==='EN'){
+  e.preventDefault();e.stopImmediatePropagation();
+  localStorage.setItem('aerthorn_lang',t==='ID'?'en':'id');
+  location.reload();
+ }
+},true);
+})();
+</script>
 </body>
 </html>
