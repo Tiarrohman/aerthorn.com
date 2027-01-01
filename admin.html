@@ -96,6 +96,9 @@ function renderPesanan(){
 async function simpanPesanan(id){
  let status=document.getElementById('s'+id).value;
  let resi=document.getElementById('r'+id).value.trim();
+ let oLama=orders.find(x=>x.id===id);
+if(status==='Dibatalkan'&&oLama&&oLama.status!=='Dibatalkan'){try{await rpc('kembalikan_stok',{p_password:PW,p_items:oLama.items||[]});}catch(e){}}
+if(status!=='Dibatalkan'&&oLama&&oLama.status==='Dibatalkan'){try{await rpc('kurangi_stok',{p_items:oLama.items||[]});}catch(e){}}
  try{await rpc('admin_update_pesanan',{p_password:PW,p_id:id,p_status:status,p_resi:resi});
   let o=orders.find(x=>x.id===id);o.status=status;o.resi=resi;renderRingkasan();
   alert('Tersimpan: '+status+(resi?' · Resi '+resi:''));}
