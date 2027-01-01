@@ -92,10 +92,10 @@ footer p { color:#888; font-size:12px; line-height:2; }
   const grid = document.getElementById('productGrid');
   grid.innerHTML = ambilProduk().map(p => `
     <div class="product-card">
-<div class="sensor"><img src="${p.gambar}" alt="${p.nama}"></div>      <div class="product-info">
+<div class="sensor"><img src="${p.gambar}" alt="${p.nama}" onclick="location.href='product.html?id=${p.slug}'"></div>       <div class="product-info">
         <small>${p.koleksi}</small>
         <div style="font-size:11px;font-weight:800;letter-spacing:1px;margin:6px 0">${PRODUK_LIMITED.includes(p.slug)?'LIMITED DROP · PRE-ORDER':'PRE-ORDER'}</div>
-        <h3>${p.nama}</h3>
+        <h3 onclick="location.href='product.html?id=${p.slug}'">${p.nama}</h3>
         <div class="price">${formatRupiah(p.harga)}</div>
         <p class="desc">${p.deskripsi}</p>
         <div class="size-label">PILIH UKURAN</div>
