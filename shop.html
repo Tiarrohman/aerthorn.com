@@ -165,5 +165,47 @@ document.getElementById('lg-en').onclick=()=>{lang='en';localStorage.setItem('ae
 tandai();setInterval(terjemah,700);terjemah();
 })();
 </script>
-  </body>
+  <script>
+(function(){
+let lang=localStorage.getItem('aerthorn_lang')||'id';
+const kamus={'SHOP AERTHORN':'BELANJA AERTHORN','SEARCH PRODUCT...':'CARI PRODUK...','SORT BY':'URUTKAN','ALL PRODUCTS':'SEMUA PRODUK','NEWEST':'TERBARU','PRICE: LOW TO HIGH':'HARGA: RENDAH KE TINGGI','PRICE: HIGH TO LOW':'HARGA: TINGGI KE RENDAH','PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','SEGERA HADIR':'COMING SOON','Produk tidak ditemukan.':'Product not found.','Menu':'Menu','Shop':'Belanja','Home':'Beranda','Akun':'Akun','LIMITED DROP PRE-ORDER':'REGULER','KUOTA PO: 100 PCS':'PRODUK REGULER'};
+const balik={};for(let k in kamus)balik[kamus[k]]=k;
+// label pants selalu reguler, dua bahasa
+function benerinPants(){
+ document.querySelectorAll('*').forEach(e=>{
+  if(e.children.length===0){
+   let t=e.innerText?e.innerText.trim():'';
+   if(t==='LIMITED DROP PRE-ORDER')e.innerText=(lang==='id'?'REGULER':'REGULAR');
+   if(t==='KUOTA PO: 100 PCS')e.innerText=(lang==='id'?'PRODUK REGULER':'REGULAR PRODUCT');
+  }
+ });
+}
+function terjemah(){
+ let peta=(lang==='id')?{...balik,...Object.fromEntries(Object.entries(kamus).filter(([k])=>['PILIH UKURAN','DROP DITUTUP','SEGERA HADIR','Produk tidak ditemukan.','Akun'].includes(k)).map(([k,v])=>[v,k]))}:kamus;
+ // mode ID: Inggris->Indo, mode EN: Indo->Inggris
+ peta=(lang==='id')?Object.fromEntries(Object.entries(kamus).map(([k,v])=>[k,v])):balik;
+ if(lang==='en'){peta={...balik,'PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','SEGERA HADIR':'COMING SOON','Produk tidak ditemukan.':'Product not found.','Belanja':'Shop','Beranda':'Home','Akun':'Account','REGULER':'REGULAR','PRODUK REGULER':'REGULAR PRODUCT'};}
+ else{peta={...kamus,'CHOOSE SIZE':'PILIH UKURAN','DROP CLOSED':'DROP DITUTUP','COMING SOON':'SEGERA HADIR','Product not found.':'Produk tidak ditemukan.','Account':'Akun','REGULAR':'REGULER','REGULAR PRODUCT':'PRODUK REGULER'};}
+ let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+ while(n=jalan.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
+ document.querySelectorAll('input').forEach(i=>{if((i.placeholder||'').match(/cari|search/i))i.placeholder=(lang==='id'?'Cari produk...':'Search product...');});
+ benerinPants();
+ // tambah XXL kalau belum ada
+ document.querySelectorAll('.sizes').forEach(s=>{
+  if(![...s.children].some(b=>b.innerText.trim()==='XXL')){
+   let b=s.children[s.children.length-1].cloneNode(true);b.innerText='XXL';s.appendChild(b);
+  }
+ });
+}
+let bar=document.createElement('div');
+bar.style.cssText='position:fixed;top:10px;right:12px;z-index:9999;background:#111;color:#fff;padding:6px 10px;border:1px solid #444;font-size:13px;letter-spacing:1px';
+bar.innerHTML='<span id="lg-id" style="cursor:pointer">ID</span> | <span id="lg-en" style="cursor:pointer">EN</span>';
+document.body.appendChild(bar);
+function tandai(){document.getElementById('lg-id').style.fontWeight=(lang==='id'?'bold':'normal');document.getElementById('lg-en').style.fontWeight=(lang==='en'?'bold':'normal');}
+document.getElementById('lg-id').onclick=()=>{lang='id';localStorage.setItem('aerthorn_lang','id');tandai();terjemah();};
+document.getElementById('lg-en').onclick=()=>{lang='en';localStorage.setItem('aerthorn_lang','en');tandai();terjemah();};
+tandai();setInterval(terjemah,700);terjemah();
+})();
+</script>
+</body>
 </html>
