@@ -166,5 +166,55 @@ tickDrop();setInterval(tickDrop,1000);
 <a href="index.html"><span>⌂</span>Home</a>
 <a href="cart.html" style="position:relative"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span><span id="cart-count" class="cart-badge" style="display:none;position:absolute;top:0;right:calc(50% - 24px);background:#e53935;color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px">0</span><span style="visibility:hidden;font-size:11px">Bag</span></a><a href="akun.html"><span>👤</span>Akun</a>
 </div>
-</body>
+<script>
+// Kunci penjualan sebelum launching + bahasa menyeluruh
+const kamus={
+'PREMIUM OUTDOOR APPAREL':'APPAREL OUTDOOR PREMIUM',
+'BUILT FOR EXCELLENCE.':'DIBANGUN UNTUK KEUNGGULAN.',
+'Designed for those who explore beyond limits.':'Dirancang untuk mereka yang menjelajah melampaui batas.',
+'Discover the new standard of outdoor excellence with AERTHORN.':'Temukan standar baru keunggulan outdoor bersama AERTHORN.',
+'THE AERTHORN IDENTITY':'IDENTITAS AERTHORN',
+'SILENCE LOOKS EXPENSIVE.':'DIAM TERLIHAT MAHAL.',
+'Not for everyone. Made for the few.':'Bukan untuk semua orang. Dibuat untuk yang terpilih.',
+'Quality, character, and exclusivity in every detail.':'Kualitas, karakter, dan eksklusivitas di setiap detail.',
+'DISCOVER OUR COLLECTION':'JELAJAHI KOLEKSI KAMI',
+'FEATURED PRODUCTS':'PRODUK UNGGULAN',
+'MEN COLLECTION':'KOLEKSI PRIA',
+'WOMEN COLLECTION':'KOLEKSI WANITA',
+'ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL',
+'EXCLUSIVE RELEASE':'RILIS EKSKLUSIF',
+'LIMITED EDITION':'EDISI TERBATAS',
+'Only 100 pieces produced.':'Hanya 100 pcs diproduksi.',
+'Every piece carries its own unique identity.':'Setiap pcs punya identitas uniknya sendiri.',
+'Own a piece of the AERTHORN legacy.':'Miliki bagian dari warisan AERTHORN.',
+'LIMITED DROP CLOSED':'DROP TERBATAS DITUTUP',
+'DISCOVER THE COLLECTION':'LIHAT KOLEKSINYA',
+'HOME':'BERANDA','SHOP':'BELANJA','ABOUT':'TENTANG',
+'Menu':'Menu','Shop':'Belanja','Home':'Beranda',
+'BUILT FOR EXCELLENCE':'DIBANGUN UNTUK KEUNGGULAN'
+};
+const balik={};for(let k in kamus)balik[kamus[k]]=k;
+function bahasaID(){return document.body.innerText.includes('BELANJA SEKARANG')||document.body.innerText.includes('LIHAT KOLEKSINYA');}
+function terjemah(){
+ let id=bahasaID(),peta=id?kamus:balik;
+ let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n;while(n=jalan.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
+ document.querySelectorAll('button,a').forEach(b=>{
+  let t=b.innerText.trim().toUpperCase();
+  if(t.includes('MASUKKAN KE')||t.includes('ADD TO BAG')){
+   b.innerText=id?'SEGERA HADIR':'COMING SOON';
+   b.style.opacity='.55';b.style.pointerEvents='none';
+   b.onclick=e=>{e.preventDefault();return false;};
+  }
+ });
+ document.querySelectorAll('input').forEach(i=>{
+  if((i.placeholder||'').toLowerCase().includes('cari')||(i.placeholder||'').toLowerCase().includes('search')){
+   i.placeholder=id?'Cari produk...':'Search product...';
+   i.onkeydown=e=>{if(e.key==='Enter'){location.href='shop.html?q='+encodeURIComponent(i.value);}};
+  }
+ });
+}
+setInterval(terjemah,600);terjemah();
+</script>
+ </body>
 </html>
