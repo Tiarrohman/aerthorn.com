@@ -276,6 +276,9 @@ let kunci=setInterval(function(){
 },50);
 setTimeout(()=>clearInterval(kunci),5000);
 })();
+</<script>
+function toggleSearch(){let b=document.getElementById('searchBar');b.style.display=b.style.display==='block'?'none':'block';if(b.style.display==='block')document.getElementById('searchInput').focus();}
+function doSearch(){let q=document.getElementById('searchInput').value.trim();if(q)location.href='shop.html?q='+encodeURIComponent(q);}
 </script>
 </body>
 </html>
