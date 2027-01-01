@@ -1,5 +1,5 @@
 const DROP_TUTUP='2026-01-07T23:59:59+07:00';
-const KUOTA_PO=100;const PRODUK_LIMITED=['men','women'];const PRODUK_AWAL = [
+const KUOTA_PO=100;const PRODUK_LIMITED=['men','women','pants'];const PRODUK_AWAL = [
   { id: 'p1', slug: 'men', nama: ' ANTLER SHELL MEN', koleksi: 'MEN COLLECTION', harga: 1199000, stokUkuran: {S:2, M:3, L:3, XL:1, XXL:1}, gambar: 'jaket-pria.jpeg', deskripsi: 'Shell jacket tahan angin dan hujan untuk pendakian.' },
   { id: 'p2', slug: 'women', nama: 'ANTLER SHELL WOMEN', koleksi: 'WOMEN COLLECTION', harga: 1199000, stokUkuran: {S:2, M:3, L:3, XL:1, XXL:1}, gambar: 'jaket-wanita.jpeg', deskripsi: 'Shell jacket ringan dengan potongan khusus perempuan.' },
   { id: 'p3', slug: 'pants', nama: 'AERTHORN PANTS', koleksi: 'ESSENTIAL COLLECTION', harga: 499000, stokUkuran: {S:2, M:3, L:3, XL:1, XXL:1}, gambar: 'celana.jpeg', deskripsi: 'Celana outdoor ringan, bebas bergerak di segala medan.' }
