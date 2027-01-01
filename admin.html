@@ -9,33 +9,48 @@ function simpan(id){let o=orders.find(x=>x.id==id);o.status=document.getElementB
 <div class="kartu">
 <input id="namaProdukKode" placeholder="Nama produk, misal Jaket Aerthorn Pria">
 <select id="tipeKode"><option value="limited">Limited</option><option value="reguler">Reguler</option></select>
-<input id="jumlahKode" type="number" value="10" style="width:60px">
+<label>Jumlah <input id="jumlahKode" type="number" value="10" style="width:60px"></label>
+<label>Total edisi <input id="totalKode" type="number" value="100" style="width:70px"></label>
 <button onclick="buatKode()">Buat Kode Baru</button>
+<button onclick="lembarCetak()">Lembar Cetak QR</button>
 </div>
 <div id="kodeList"><p>Memuat kode dari database...</p></div><script>
 const SB='https://pdcyudpmlzbfujslonxs.supabase.co';
 const KEY='sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb';
 async function rpc(nama,isi){let r=await fetch(SB+'/rest/v1/rpc/'+nama,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(isi)});if(!r.ok)throw new Error(await r.text());return r.json();}
 function aman(s){let d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function teksNomor(p){return (p.tipe=='limited'&&p.nomor)?'No. '+String(p.nomor).padStart(2,'0')+'/'+p.total:'';}
 let pdb=[];
 async function muatKode(){
-try{pdb=await rpc('admin_lihat_kode',{p_password:PW});}
+try{pdb=await rpc('admin_lihat_kode_nomor',{p_password:PW});}
 catch(e){document.body.style.display='block';document.body.innerHTML='<h1>Akses ditolak</h1><p>Password salah.</p>';return;}
 document.body.style.display='block';renderKode();}
-function renderKode(){document.getElementById('kodeList').innerHTML=pdb.length?pdb.map(p=>'<div class="kartu"><b>'+aman(p.kode)+'</b> · '+aman(p.produk)+' · '+aman(p.tipe)+'<br>'+(p.pemilik?'Diklaim: '+aman(p.pemilik)+' · '+aman(p.wa):'Belum diklaim')+'<br><a style="color:#fff" target="_blank" href="verifikasi.html?kode='+encodeURIComponent(p.kode)+'">Buka QR / verifikasi</a> <button onclick="hapusKode(\''+p.kode+'\')">Hapus</button></div>').join(''):'<p>Belum ada kode.</p>';}
+function renderKode(){document.getElementById('kodeList').innerHTML=pdb.length?pdb.map(p=>'<div class="kartu"><b>'+aman(p.kode)+'</b> · '+aman(p.produk)+' · '+aman(p.tipe)+(teksNomor(p)?' · <b>'+teksNomor(p)+'</b>':'')+'<br>'+(p.pemilik?'Diklaim: '+aman(p.pemilik)+' · '+aman(p.wa):'Belum diklaim')+'<br><a style="color:#fff" target="_blank" href="verifikasi.html?kode='+encodeURIComponent(p.kode)+'">Buka QR / verifikasi</a> <button onclick="hapusKode(\''+p.kode+'\')">Hapus</button></div>').join(''):'<p>Belum ada kode.</p>';}
 async function buatKode(){
 let produk=document.getElementById('namaProdukKode').value.trim();
 let tipe=document.getElementById('tipeKode').value;
 let jumlah=Number(document.getElementById('jumlahKode').value)||10;
+let total=Number(document.getElementById('totalKode').value)||0;
 if(!produk)return alert('Isi nama produk dulu');
+if(tipe=='limited'&&!total)return alert('Isi total edisi dulu, misal 100');
 let huruf='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let jadi=0;
 for(let i=0;i<jumlah;i++){
 let k='ATH-'+Array.from({length:5},()=>huruf[Math.floor(Math.random()*huruf.length)]).join('');
-try{if(await rpc('admin_tambah_kode',{p_password:PW,p_kode:k,p_produk:produk,p_tipe:tipe}))jadi++;}catch(e){alert('Gagal bikin kode');break;}
+try{if(await rpc('admin_tambah_kode_nomor',{p_password:PW,p_kode:k,p_produk:produk,p_tipe:tipe,p_total:total}))jadi++;}catch(e){alert('Gagal bikin kode');break;}
 }
 await muatKode();alert(jadi+' kode baru dibuat');}
 async function hapusKode(k){if(!confirm('Hapus kode '+k+'?'))return;
 try{await rpc('admin_hapus_kode',{p_password:PW,p_kode:k});await muatKode();}catch(e){alert('Gagal hapus');}}
+function lembarCetak(){
+if(!pdb.length)return alert('Belum ada kode');
+let dasar=new URL('verifikasi.html',location.href).href;
+let isi=pdb.map(p=>{
+let qr='https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(dasar+'?kode='+p.kode);
+return '<div class="sel"><img src="'+qr+'"><div><b>AERTHORN</b></div><div>'+aman(p.produk)+'</div>'+(teksNomor(p)?'<div><b>'+teksNomor(p)+'</b></div>':'')+'<div>'+aman(p.kode)+'</div><div class="kecil">Scan untuk verifikasi keaslian</div></div>';
+}).join('');
+let w=window.open('','_blank');
+w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Lembar Cetak QR AERTHORN</title><style>body{font-family:Arial,sans-serif;margin:16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.sel{border:1px dashed #999;padding:12px;text-align:center;page-break-inside:avoid}.sel img{width:140px;height:140px}.kecil{font-size:11px;color:#555}button{padding:10px 16px;margin-bottom:16px;font-weight:bold}@media print{button{display:none}}</style></head><body><button onclick="window.print()">Print / Simpan PDF</button><div class="grid">'+isi+'</div></body></html>');
+w.document.close();}
 muatKode();
 </script><h2>Produk</h2>
 <div class="kartu">
