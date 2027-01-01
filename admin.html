@@ -70,7 +70,7 @@ function rp(n){return 'Rp'+Number(n||0).toLocaleString('id-ID');}
 
 /* ===== PESANAN ===== */
 let orders=[];
-let tahap=['Menunggu konfirmasi','Diproses','Dikirim','Selesai'];
+let tahap=['Menunggu konfirmasi','Diproses','Dikirim','Dibatalkan'];
 async function muatPesanan(){
  try{orders=await rpc('admin_lihat_pesanan',{p_password:PW});}
  catch(e){document.getElementById('daftar').innerHTML='<p>Gagal memuat pesanan. SQL tabel pesanan udah di-Run dan password di SQL sama?</p>';orders=[];}
