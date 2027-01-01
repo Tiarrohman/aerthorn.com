@@ -207,5 +207,29 @@ document.getElementById('lg-en').onclick=()=>{lang='en';localStorage.setItem('ae
 tandai();setInterval(terjemah,700);terjemah();
 })();
 </script>
-</body>
+<script>
+(function(){
+function lang(){return localStorage.getItem('aerthorn_lang')||'id';}
+const keID={'THE COLLECTION':'KOLEKSI','SHOP':'BELANJA','Not for everyone. Made for the few.':'Bukan untuk semua orang. Dibuat untuk yang terpilih.','ALL':'SEMUA','MEN':'PRIA','JACKET':'JAKET','PANTS':'CELANA','WOMEN':'WANITA','3 PRODUCTS':'3 PRODUK','FEATURED':'UNGGULAN','SORT BY':'URUTKAN','MEN COLLECTION':'KOLEKSI PRIA','WOMEN COLLECTION':'KOLEKSI WANITA','ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL','DROP CLOSED':'DROP DITUTUP','CHOOSE SIZE':'PILIH UKURAN','HOME':'BERANDA','LIMITED':'TERBATAS','CONTACT':'KONTAK','BUILT FOR EXCELLENCE':'DIBANGUN UNTUK KEUNGGULAN','© 2026 AERTHORN. ALL RIGHTS RESERVED.':'© 2026 AERTHORN. SELURUH HAK CIPTA DILINDUNGI.'};
+const keEN={};for(let k in keID)keEN[keID[k]]=k;
+Object.assign(keEN,{'Shell jacket tahan angin dan hujan untuk pendakian.':'Windproof and rainproof shell jacket for hiking.','Shell jacket ringan dengan potongan khusus perempuan.':'Lightweight shell jacket with a women-specific cut.','Celana outdoor ringan, bebas bergerak di segala medan.':'Lightweight outdoor pants, free to move on any terrain.','PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','REGULER':'REGULAR','PRODUK REGULER':'REGULAR PRODUCT'});
+Object.assign(keID,{'Windproof and rainproof shell jacket for hiking.':'Shell jacket tahan angin dan hujan untuk pendakian.','Lightweight shell jacket with a women-specific cut.':'Shell jacket ringan dengan potongan khusus perempuan.','Lightweight outdoor pants, free to move on any terrain.':'Celana outdoor ringan, bebas bergerak di segala medan.','REGULAR':'REGULER','REGULAR PRODUCT':'PRODUK REGULER'});
+function jalan(){
+ let id=lang()==='id',peta=id?keID:keEN;
+ let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+ while(n=w.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
+ // pants selalu reguler
+ document.querySelectorAll('*').forEach(e=>{
+  if(e.children.length===0&&e.innerText&&e.innerText.includes('AERTHORN PANTS')){
+   let card=e;for(let i=0;i<5&&card.parentElement;i++)card=card.parentElement;
+   card.querySelectorAll('*').forEach(x=>{
+    if(x.children.length===0&&x.innerText&&x.innerText.includes('LIMITED DROP'))x.innerText=id?'REGULER':'REGULAR';
+   });
+  }
+ });
+}
+setInterval(jalan,200);jalan();
+})();
+</script>
+  </body>
 </html>
