@@ -93,7 +93,17 @@ nav.show{display:flex;flex-direction:column;position:absolute;top:100%;left:0!im
 
  <a href="akun.html" class="cart" id="akunLink">AKUN</a>
  <a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a></div>
-</header><div id="searchBar" style="display:none;background:#111;padding:14px 6%"><input id="searchInput" placeholder="Cari produk..." style="width:100%;padding:12px;background:#000;color:#fff;border:1px solid #444" onkeydown="if(event.key=='Enter')doSearch()"></div>
+</header><div id="searchBar" style="display:none;background:#111;padding:14px 6%">
+  <form onsubmit="return doSearch(this.q.value)">
+    <input name="q" id="searchInput" type="search" placeholder="Cari produk..." style="width:100%;padding:12px;background:#000;color:#fff;border:1px solid #444">
+  </form>
+  <p style="margin:12px 0 8px;font-size:13px;color:#888">Rekomendasi pencarian</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button onclick="location.href='shop.html'" style="padding:8px 14px;border:1px solid #444;border-radius:999px;background:#222;color:#fff">All Collection</button>
+    <button onclick="doSearch('men')" style="padding:8px 14px;border:1px solid #444;border-radius:999px;background:#222;color:#fff">Collection Men</button>
+    <button onclick="doSearch('women')" style="padding:8px 14px;border:1px solid #444;border-radius:999px;background:#222;color:#fff">Collection Women</button>
+  </div>
+</div>
 <section class="hero" id="home">
  <div class="hero-content">
   <small>PREMIUM OUTDOOR APPAREL</small>
@@ -278,7 +288,7 @@ setTimeout(()=>clearInterval(kunci),5000);
 })();
 </<script>
 function toggleSearch(){let b=document.getElementById('searchBar');b.style.display=b.style.display==='block'?'none':'block';if(b.style.display==='block')document.getElementById('searchInput').focus();}
-function doSearch(){let q=document.getElementById('searchInput').value.trim();if(q)location.href='shop.html?q='+encodeURIComponent(q);}
+function doSearch(v){let q=(v||document.getElementById('searchInput').value).trim();if(q)location.href='shop.html?q='+encodeURIComponent(q);return false;}
 </script>
 </body>
 </html>
