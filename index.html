@@ -220,9 +220,9 @@ setInterval(terjemah,600);terjemah();
 (function(){
 let mau=null;
 function catat(e){
- let t=(e.target.innerText||'').trim();
- if(t==='ID')mau='en';
- if(t==='EN')mau='id';
+ let t=(e.target.innerText||'').
+  if(t==='ID')mau='id';
+if(t==='EN')mau='en';
 }
 document.addEventListener('touchstart',catat,true);
 document.addEventListener('mousedown',catat,true);
@@ -259,6 +259,7 @@ let kamus={
 'HOME':'BERANDA','SHOP':'BELANJA','ABOUT':'TENTANG',
 'Shop':'Belanja','Home':'Beranda','Account':'Akun',
 '© 2026 AERTHORN. ALL RIGHTS RESERVED.':'© 2026 AERTHORN. SELURUH HAK CIPTA DILINDUNGI.'
+ 'BUILT FOR':'DIBANGUN UNTUK','EXCELLENCE.':'KEUNGGULAN.',
 };
 let balik={};for(let k in kamus)balik[kamus[k]]=k;
 function jalan(){
@@ -266,8 +267,8 @@ function jalan(){
  let peta=id?kamus:balik;
  let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
  while(n=w.nextNode()){
-  let t=n.nodeValue.trim();
-  if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);
+  let t=n.nodeValue.trim().replace(/\s+/g,' ');
+if(peta[t])n.nodeValue=peta[t];
  }
 }
 let kunci=setInterval(function(){
