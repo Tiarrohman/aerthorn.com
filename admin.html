@@ -102,8 +102,7 @@ if(status!=='Dibatalkan'&&oLama&&oLama.status==='Dibatalkan'){try{await rpc('kur
  try{await rpc('admin_update_pesanan',{p_password:PW,p_id:id,p_status:status,p_resi:resi});
   let o=orders.find(x=>x.id===id);o.status=status;o.resi=resi;renderRingkasan();
   alert('Tersimpan: '+status+(resi?' · Resi '+resi:''));}
- catch(e){alert('Gagal simpan pesanan');}
-}
+ }}catch(e){alert('Gagal: '+e.message);}
 function renderRingkasan(){
  let hariIni=new Date().toDateString();
  let totalJual=orders.reduce((s,o)=>s+Number(o.total||0),0);
