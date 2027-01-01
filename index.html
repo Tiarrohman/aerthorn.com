@@ -1,294 +1,216 @@
-u<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AERTHORN | Built For Excellence</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-body { background:#080808; color:#fff; font-family:Arial,sans-serif; }
-a { color:inherit; text-decoration:none; }
-header { background:#080808; border-bottom:1px solid #292929; padding:22px 7%; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-.logo { font-size:25px; letter-spacing:8px; font-weight:500; }
-nav { display:flex; gap:30px; }
-nav a { font-size:11px; letter-spacing:2px; color:#ccc; }
-nav a:hover { color:white; }
-.cart { border:1px solid #555; padding:10px 16px; font-size:12px; }
-.hero { min-height:620px; background:linear-gradient(90deg, rgba(0,0,0,.85), rgba(0,0,0,.2)), url("latar.jpg"); background-position:center; background-size:cover; display:flex; align-items:center; padding:8%; }
-.hero-content { max-width:600px; }
-.hero small { letter-spacing:5px; color:#bbb; }
-.hero h1 { font-family:Georgia,serif; font-size:clamp(42px,7vw,78px); font-weight:normal; letter-spacing:5px; margin:25px 0; }
-.hero p { color:#ccc; line-height:1.8; max-width:430px; margin-bottom:35px; }
-.button { display:inline-block; background:white; color:black; padding:16px 35px; font-size:11px; letter-spacing:3px; transition:.3s; border:1px solid white; }
-.button:hover { background:transparent; color:white; }
-.statement { text-align:center; padding:85px 20px; }
-.statement small { color:#999; letter-spacing:4px; }
-.statement h2 { font-family:Georgia,serif; font-size:32px; font-weight:normal; letter-spacing:3px; margin:22px 0; }
-.statement p { color:#999; font-size:13px; line-height:1.8; }
-.products { padding:55px 7% 100px; }
-.section-heading { text-align:center; margin-bottom:45px; }
-.section-heading small { color:#999; letter-spacing:4px; }
-.section-heading h2 { font-family:Georgia,serif; font-weight:normal; letter-spacing:4px; font-size:32px; margin-top:15px; }
-.product-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:25px; }
-.product-card { background:#111; padding-bottom:22px; }
-.product-card img { width:100%; height:390px; object-fit:cover; display:block; background:#222; }
-.product-info { padding:20px; }
-.product-info small { color:#999; letter-spacing:2px; }
-.product-info h3 { margin:12px 0; font-size:17px; font-weight:normal; letter-spacing:1px; }
-.price { color:#ccc; font-size:14px; }
-/* SENSOR SEBELUM PO - hapus blok ini pas open PO */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+header{background:#080808;border-bottom:1px solid #292929;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.logo{font-size:25px;letter-spacing:8px;font-weight:500}
+nav{display:flex;gap:30px;position:absolute;left:50%;transform:translateX(-50%)}
+nav a{font-size:11px;letter-spacing:2px;color:#ccc}
+nav a:hover{color:#fff}
+.tools{margin-left:auto;margin-right:24px;display:flex;gap:14px;align-items:center}
+.tools button{background:none;border:0;color:#fff;font:inherit;cursor:pointer;letter-spacing:2px}
+.cart{border:1px solid #555;padding:10px 16px;font-size:12px;margin-left:10px}
+#searchBar{display:none;background:#111;padding:14px 6%}
+#searchInput{width:100%;padding:12px;background:#000;color:#fff;border:1px solid #444}
+.chip{padding:8px 14px;border:1px solid #444;border-radius:999px;background:#222;color:#fff;cursor:pointer}
+.hero{min-height:620px;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.2)),url("latar.jpg");background-position:center;background-size:cover;display:flex;align-items:center;padding:8%}
+.hero-content{max-width:600px}
+.hero small{letter-spacing:5px;color:#bbb}
+.hero h1{font-family:Georgia,serif;font-size:clamp(42px,7vw,78px);font-weight:normal;letter-spacing:5px;margin:25px 0}
+.hero p{color:#ccc;line-height:1.8;max-width:430px;margin-bottom:35px}
+.button{display:inline-block;background:#fff;color:#000;padding:16px 35px;font-size:11px;letter-spacing:3px;transition:.3s;border:1px solid #fff}
+.button:hover{background:transparent;color:#fff}
+.statement{text-align:center;padding:85px 20px}
+.statement small{color:#999;letter-spacing:4px}
+.statement h2{font-family:Georgia,serif;font-size:32px;font-weight:normal;letter-spacing:3px;margin:22px 0}
+.statement p{color:#999;font-size:13px;line-height:1.8}
+.products{padding:55px 7% 100px}
+.section-heading{text-align:center;margin-bottom:45px}
+.section-heading small{color:#999;letter-spacing:4px}
+.section-heading h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:4px;font-size:32px;margin-top:15px}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.product-card{background:#111;padding-bottom:22px}
+.product-card img{width:100%;height:390px;object-fit:cover;display:block;background:#222}
+.product-info{padding:20px}
+.product-info small{color:#999;letter-spacing:2px}
+.product-info h3{margin:12px 0;font-size:17px;font-weight:normal;letter-spacing:1px}
+.price{color:#ccc;font-size:14px;filter:blur(6px)}
 .sensor{position:relative;overflow:hidden}
 .sensor img{filter:blur(16px);transform:scale(1.15)}
 .sensor::after{pointer-events:none;content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
-.price{filter:blur(6px)}
-.buy-button { display:block; width:100%; margin-top:20px; padding:13px; text-align:center; border:1px solid #666; background:transparent; color:white; font-size:11px; letter-spacing:2px; cursor:pointer; }
-.buy-button:hover { background:white; color:black; }
-.limited { padding:100px 20px; text-align:center; background:#111; border-top:1px solid #292929; border-bottom:1px solid #292929; }
-.limited small { letter-spacing:5px; color:#aaa; }
-.limited h2 { font-family:Georgia,serif; font-size:40px; font-weight:normal; margin:25px 0; }
-.limited p { color:#aaa; line-height:1.8; margin-bottom:30px; }
-footer { padding:65px 7% 25px; text-align:center; }
-.footer-logo { font-size:25px; letter-spacing:8px; margin-bottom:20px; }
-footer p { color:#888; font-size:12px; line-height:2; }
-.footer-links { display:flex; justify-content:center; gap:25px; flex-wrap:wrap; margin:30px 0; font-size:11px; letter-spacing:2px; }
-.copyright { border-top:1px solid #292929; padding-top:25px; }
-@media(max-width:768px){
- header{padding:18px 5%;flex-wrap:wrap;gap:15px;}
- nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap;}
- nav a{font-size:9px;} .logo{font-size:19px;}
- .hero{min-height:530px;padding:8%;}
- .product-grid{grid-template-columns:repeat(2,1fr);gap:12px;}
- .product-card img{height:230px;}
- .product-info{padding:12px;} .product-info h3{font-size:13px;}
- .price{font-size:12px;} .limited h2{font-size:30px;}
-}
-@media(max-width:380px){ .product-grid{grid-template-columns:1fr;} }
-.tools{margin-left:auto;margin-right:24px;display:flex;gap:14px;align-items:center}.tools button{background:none;border:0;color:#fff;font:inherit;cursor:pointer;letter-spacing:2px}
-
+.buy-button{display:block;width:100%;margin-top:20px;padding:13px;text-align:center;border:1px solid #666;background:transparent;color:#fff;font-size:11px;letter-spacing:2px;cursor:pointer}
+.buy-button:hover{background:#fff;color:#000}
+.limited{padding:100px 20px;text-align:center;background:#111;border-top:1px solid #292929;border-bottom:1px solid #292929}
+.limited small{letter-spacing:5px;color:#aaa}
+.limited h2{font-family:Georgia,serif;font-size:40px;font-weight:normal;margin:25px 0}
+.limited p{color:#aaa;line-height:1.8;margin-bottom:30px}
+footer{padding:65px 7% 25px;text-align:center}
+.footer-logo{font-size:25px;letter-spacing:8px;margin-bottom:20px}
+footer p{color:#888;font-size:12px;line-height:2}
+.footer-links{display:flex;justify-content:center;gap:25px;flex-wrap:wrap;margin:30px 0;font-size:11px;letter-spacing:2px}
+.copyright{border-top:1px solid #292929;padding-top:25px}
 .bottomNav{display:none}
-@media (max-width:640px){
-header{position:relative;padding:16px 20px;min-height:66px}
+@media(max-width:768px){
+header{padding:18px 5%;flex-wrap:wrap;gap:15px}
 nav{display:none}
-nav.show{display:flex;flex-direction:column;position:absolute;top:100%;left:0!important;transform:none!important;right:0;background:#0a0a0a;padding:16px 20px;gap:14px;z-index:98}.tools{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:16px;margin:0}
-.tools{position:absolute;right:18px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:14px;margin:0}
+.logo{font-size:19px}
+.hero{min-height:530px;padding:8%}
+.product-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.product-card img{height:230px}
+.product-info{padding:12px}
+.product-info h3{font-size:13px}
+.limited h2{font-size:30px}
+}
+@media(max-width:640px){
+header{position:relative;padding:16px 20px;min-height:66px}
+.tools{position:absolute;right:18px;top:50%;transform:translateY(-50%);margin:0;gap:14px}
 #akunLink,.cart{display:none!important}
 #langBtn{padding:6px 9px;font-size:11px;letter-spacing:1px}
+body{padding-bottom:70px}
 .bottomNav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#0a0a0a;border-top:1px solid #262626;justify-content:space-around;padding:9px 0 12px;z-index:99}
-.bottomNav a{color:#eee;text-decoration:none;font-size:11px;text-align:center;line-height:1.5}
-.bottomNav span{display:block;font-size:19px}.bottomNav span span{display:inline;font-size:11px}
-.bottomNav{align-items:flex-start}.bottomNav a>span:first-child{height:29px;display:flex;align-items:center;justify-content:center}
+.bottomNav a{color:#eee;font-size:11px;text-align:center;line-height:1.5;position:relative}
+.bottomNav .ikon{display:flex;height:29px;align-items:center;justify-content:center;font-size:19px}
+.cart-badge{display:none;position:absolute;top:0;right:calc(50% - 24px);background:#e53935;color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px}
 }
- </style>
+@media(max-width:380px){.product-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header>
- <div class="logo"><img src="logo.png" style="height:38px;vertical-align:middle;margin-right:10px">AERTHORN</div>
-<nav style="position:absolute;left:50%;transform:translateX(-50%)">  <a href="index.html">HOME</a>
-  <a href="shop.html">SHOP</a>
-  <a href="#about">ABOUT</a>
-  <a href="#limited">LIMITED</a>
- </nav>
-<div class="tools"><button style="font-size:28px;line-height:1;margin:0 12px" onclick="toggleSearch()">⌕</button><button id="langBtn" onclick="toggleLang()">EN</button></div>
-
- <a href="akun.html" class="cart" id="akunLink">AKUN</a>
- <a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a></div>
-</header><div id="searchBar" style="display:none;background:#111;padding:14px 6%">
-  <form onsubmit="return doSearch(this.q.value)">
-    <input name="q" id="searchInput" type="search" placeholder="Cari produk..." style="width:100%;padding:12px;background:#000;color:#fff;border:1px solid #444">
-  </form>
-  <p style="margin:12px 0 8px;font-size:13px;color:#888">Rekomendasi pencarian</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button onclick="location.href='shop.html'" style="padding:8px 14px;border:1px solid #444;border-radius:999px;background:#222;color:#fff">All Collection</button>
-    <button onclick="doSearch('men')" style="padding:8px 14px;border:1px solid #444;border-radius:999px;background:#222;color:#fff">Collection Men</button>
-    <button onclick="doSearch('women')" style="padding:8px 14px;border:1px solid #444;border-radius:999px;background:#222;color:#fff">Collection Women</button>
-  </div>
+<div class="logo"><img src="logo.png" style="height:38px;vertical-align:middle;margin-right:10px" alt="">AERTHORN</div>
+<nav>
+<a href="index.html" data-en="HOME" data-id="BERANDA">HOME</a>
+<a href="shop.html" data-en="SHOP" data-id="BELANJA">SHOP</a>
+<a href="#about" data-en="ABOUT" data-id="TENTANG">ABOUT</a>
+<a href="#limited">LIMITED</a>
+</nav>
+<div class="tools">
+<button style="font-size:28px;line-height:1" onclick="toggleSearch()" aria-label="Search">⌕</button>
+<button id="langBtn" onclick="toggleLang()">EN</button>
 </div>
+<a href="akun.html" class="cart" id="akunLink" data-en="ACCOUNT" data-id="AKUN">AKUN</a>
+<a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a>
+</header>
+
+<div id="searchBar">
+<form onsubmit="return doSearch(this.q.value)">
+<input name="q" id="searchInput" type="search" placeholder="Cari produk...">
+</form>
+<p style="margin:12px 0 8px;font-size:13px;color:#888" data-en="Search recommendations" data-id="Rekomendasi pencarian">Rekomendasi pencarian</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="chip" onclick="location.href='shop.html'">All Collection</button>
+<button class="chip" onclick="doSearch('men')">Collection Men</button>
+<button class="chip" onclick="doSearch('women')">Collection Women</button>
+</div>
+</div>
+
 <section class="hero" id="home">
- <div class="hero-content">
-  <small>PREMIUM OUTDOOR APPAREL</small>
-  <h1>BUILT FOR<br>EXCELLENCE.</h1>
-  <p>Designed for those who explore beyond limits. Discover the new standard of outdoor excellence with AERTHORN.</p>
-  <a href="shop.html" class="button">SHOP NOW</a>
- </div>
+<div class="hero-content">
+<small data-en="PREMIUM OUTDOOR APPAREL" data-id="PAKAIAN OUTDOOR PREMIUM">PREMIUM OUTDOOR APPAREL</small>
+<h1 data-en="BUILT FOR EXCELLENCE." data-id="DIBANGUN UNTUK KEUNGGULAN.">BUILT FOR<br>EXCELLENCE.</h1>
+<p data-en="Designed for those who explore beyond limits. Discover the new standard of outdoor excellence with AERTHORN." data-id="Dirancang untuk mereka yang menjelajah melampaui batas. Temukan standar baru keunggulan outdoor bersama AERTHORN.">Designed for those who explore beyond limits. Discover the new standard of outdoor excellence with AERTHORN.</p>
+<a href="shop.html" class="button" data-en="SHOP NOW" data-id="BELANJA SEKARANG">SHOP NOW</a>
+</div>
 </section>
 
 <section class="statement" id="about">
- <small>THE AERTHORN IDENTITY</small>
- <h2>SILENCE LOOKS EXPENSIVE.</h2>
- <p>Not for everyone. Made for the few.<br>Quality, character, and exclusivity in every detail.</p>
+<small data-en="THE AERTHORN IDENTITY" data-id="IDENTITAS AERTHORN">THE AERTHORN IDENTITY</small>
+<h2 data-en="SILENCE LOOKS EXPENSIVE." data-id="DIAM TERLIHAT MAHAL.">SILENCE LOOKS EXPENSIVE.</h2>
+<p data-en="Not for everyone. Made for the few. Quality, character, and exclusivity in every detail." data-id="Bukan untuk semua orang. Dibuat untuk yang terpilih. Kualitas, karakter, dan eksklusivitas di setiap detail.">Not for everyone. Made for the few.<br>Quality, character, and exclusivity in every detail.</p>
 </section>
 
 <section class="products" id="collection">
-<div class="product-grid" >  <small>DISCOVER OUR COLLECTION</small>
-  <h2>FEATURED PRODUCTS</h2>
- </div>
- <div class="product-grid" id="productGrid">
-  
- </div>
+<div class="section-heading">
+<small data-en="DISCOVER OUR COLLECTION" data-id="JELAJAHI KOLEKSI KAMI">DISCOVER OUR COLLECTION</small>
+<h2 data-en="FEATURED PRODUCTS" data-id="PRODUK UNGGULAN">FEATURED PRODUCTS</h2>
+</div>
+<div class="product-grid" id="productGrid"></div>
 </section>
 
 <section class="limited" id="limited">
- <small>EXCLUSIVE RELEASE</small>
- <h2>LIMITED EDITION 001/100</h2>
- <p>Only 100 pieces produced.<br>Every piece carries its own unique identity.<br>Own a piece of the AERTHORN legacy.</p>
- <div id="drop-count" style="font-size:22px;font-weight:800;letter-spacing:2px;margin:18px 0"></div>
- <a href="shop.html" class="button">DISCOVER THE COLLECTION</a>
+<small data-en="EXCLUSIVE RELEASE" data-id="RILIS EKSKLUSIF">EXCLUSIVE RELEASE</small>
+<h2 data-en="LIMITED EDITION 001/100" data-id="EDISI TERBATAS 001/100">LIMITED EDITION 001/100</h2>
+<p data-en="Only 100 pieces produced. Every piece carries its own unique identity. Own a piece of the AERTHORN legacy." data-id="Hanya 100 pcs diproduksi. Setiap pcs punya identitas uniknya sendiri. Miliki bagian dari warisan AERTHORN.">Only 100 pieces produced.<br>Every piece carries its own unique identity.<br>Own a piece of the AERTHORN legacy.</p>
+<div id="drop-count" style="font-size:22px;font-weight:800;letter-spacing:2px;margin:18px 0"></div>
+<a href="shop.html" class="button" data-en="DISCOVER THE COLLECTION" data-id="LIHAT KOLEKSINYA">DISCOVER THE COLLECTION</a>
 </section>
 
 <footer id="footer">
- <div class="footer-logo">AERTHORN</div>
- <p>BUILT FOR EXCELLENCE</p>
- <div class="footer-links">
-  <a href="index.html">HOME</a>
-  <a href="shop.html">SHOP</a>
-  <a href="#about">ABOUT</a>
-  <a href="https://instagram.com/Aerthorn_">INSTAGRAM</a>
-  <a href="https://wa.me/6282216648314" target="_blank">WHATSAPP</a>
+<div class="footer-logo">AERTHORN</div>
+<p data-en="BUILT FOR EXCELLENCE" data-id="DIBANGUN UNTUK KEUNGGULAN">BUILT FOR EXCELLENCE</p>
+<div class="footer-links">
+<a href="index.html" data-en="HOME" data-id="BERANDA">HOME</a>
+<a href="shop.html" data-en="SHOP" data-id="BELANJA">SHOP</a>
+<a href="#about" data-en="ABOUT" data-id="TENTANG">ABOUT</a>
+<a href="https://instagram.com/Aerthorn_">INSTAGRAM</a>
+<a href="https://wa.me/6282216648314" target="_blank">WHATSAPP</a>
 <a href="https://www.tiktok.com/@erthorn.co" target="_blank">TIKTOK</a>
- </div>
- <p>www.aerthorn.com</p>
- <p class="copyright">© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
+</div>
+<p>www.aerthorn.com</p>
+<p class="copyright">© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
 </footer>
+
+<div class="bottomNav">
+<a href="index.html"><span class="ikon">⌂</span><span data-en="Home" data-id="Beranda">Beranda</span></a>
+<a href="shop.html"><span class="ikon">▦</span><span data-en="Shop" data-id="Belanja">Belanja</span></a>
+<a href="cart.html"><span class="ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span><span class="cart-badge" id="cart-badge">0</span><span>Bag</span></a>
+<a href="akun.html"><span class="ikon">👤</span><span data-en="Account" data-id="Akun">Akun</span></a>
+</div>
 
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-  const grid = document.getElementById('productGrid');
-  const dc=document.getElementById('drop-count');
+const grid=document.getElementById('productGrid');
+grid.innerHTML=ambilProduk().map(p=>`
+<div class="product-card">
+<a href="product.html?id=${p.slug}"><div class="sensor"><img src="${p.gambar}" alt="${p.nama}"></div></a>
+<div class="product-info">
+<small>${p.koleksi}</small>
+<h3>${p.nama}</h3>
+<div class="price">${formatRupiah(p.harga)}</div>
+<a class="buy-button" href="product.html?id=${p.slug}" data-en="COMING SOON" data-id="SEGERA HADIR">COMING SOON</a>
+</div>
+</div>`).join('');
+
+const dc=document.getElementById('drop-count');
 const tickDrop=()=>{let s=Math.floor((new Date(DROP_TUTUP)-Date.now())/1000);
-if(s<=0){dc.textContent='LIMITED DROP CLOSED';return;}
+if(s<=0){dc.textContent=(localStorage.getItem('aerthorn_lang')==='id')?'DROP TERBATAS DITUTUP':'LIMITED DROP CLOSED';return;}
 let h=Math.floor(s/86400),j=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),d=s%60;
 dc.textContent=h+' Hari : '+String(j).padStart(2,'0')+' Jam : '+String(m).padStart(2,'0')+' Menit : '+String(d).padStart(2,'0')+' Detik';};
 tickDrop();setInterval(tickDrop,1000);
-  grid.innerHTML = ambilProduk().map(p => `
-    <div class="product-card">
-<div class="sensor"><img src="${p.gambar}" alt="${p.nama}"></div>      <div class="product-info">
-        <small>${p.koleksi}</small>
-        <h3>${p.nama}</h3>
-        <div class="price">${formatRupiah(p.harga)}</div>
-        <button class="buy-button" ${p.stok <= 0 ? 'disabled' : ''} onclick="addToBag(this, '${p.nama}', ${p.harga})">${p.stok <= 0 ? 'STOK HABIS' : 'ADD TO BAG'}</button>
-      </div>
-    </div>
-  `).join('');
-</script>
-<div class="bottomNav">
-<a href="cart.html" style="position:relative"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span><span id="cart-count" class="cart-badge" style="display:none;position:absolute;top:0;right:calc(50% - 24px);background:#e53935;color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;padding:0 4px">0</span><span style="font-size:11px">Bag</span></a><a href="akun.html"><span>👤</span>Akun</a>
-</div>
-<script>
-// Kunci penjualan sebelum launching + bahasa menyeluruh
-const kamus={
-'PREMIUM OUTDOOR APPAREL':'APPAREL OUTDOOR PREMIUM',
-'BUILT FOR EXCELLENCE.':'DIBANGUN UNTUK KEUNGGULAN.',
-'Designed for those who explore beyond limits.':'Dirancang untuk mereka yang menjelajah melampaui batas.',
-'Discover the new standard of outdoor excellence with AERTHORN.':'Temukan standar baru keunggulan outdoor bersama AERTHORN.',
-'THE AERTHORN IDENTITY':'IDENTITAS AERTHORN',
-'SILENCE LOOKS EXPENSIVE.':'DIAM TERLIHAT MAHAL.',
-'Not for everyone. Made for the few.':'Bukan untuk semua orang. Dibuat untuk yang terpilih.',
-'Quality, character, and exclusivity in every detail.':'Kualitas, karakter, dan eksklusivitas di setiap detail.',
-'DISCOVER OUR COLLECTION':'JELAJAHI KOLEKSI KAMI',
-'FEATURED PRODUCTS':'PRODUK UNGGULAN',
-'MEN COLLECTION':'KOLEKSI PRIA',
-'WOMEN COLLECTION':'KOLEKSI WANITA',
-'ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL',
-'EXCLUSIVE RELEASE':'RILIS EKSKLUSIF',
-'LIMITED EDITION':'EDISI TERBATAS',
-'Only 100 pieces produced.':'Hanya 100 pcs diproduksi.',
-'Every piece carries its own unique identity.':'Setiap pcs punya identitas uniknya sendiri.',
-'Own a piece of the AERTHORN legacy.':'Miliki bagian dari warisan AERTHORN.',
-'LIMITED DROP CLOSED':'DROP TERBATAS DITUTUP',
-'DISCOVER THE COLLECTION':'LIHAT KOLEKSINYA',
-'HOME':'BERANDA','SHOP':'BELANJA','ABOUT':'TENTANG',
-'Menu':'Menu','Shop':'Belanja','Home':'Beranda',
-'BUILT FOR EXCELLENCE':'DIBANGUN UNTUK KEUNGGULAN'
-};
-const balik={};for(let k in kamus)balik[kamus[k]]=k;
-function bahasaID(){return document.body.innerText.includes('BELANJA SEKARANG')||document.body.innerText.includes('LIHAT KOLEKSINYA');}
-function terjemah(){
- let id=bahasaID(),peta=id?kamus:balik;
- let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let n;while(n=jalan.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
- document.querySelectorAll('button,a').forEach(b=>{
-  let t=b.innerText.trim().toUpperCase();
-  if(t.includes('MASUKKAN KE')||t.includes('ADD TO BAG')||t=='COMING SOON'||t=='SEGERA HADIR'){
-   b.innerText=id?'SEGERA HADIR':'COMING SOON';
-   b.style.opacity='.55';b.style.pointerEvents='none';
-   b.onclick=e=>{e.preventDefault();return false;};
-  }
- });
- document.querySelectorAll('input').forEach(i=>{
-  if((i.placeholder||'').toLowerCase().includes('cari')||(i.placeholder||'').toLowerCase().includes('search')){
-   i.placeholder=id?'Cari produk...':'Search product...';
-   i.onkeydown=e=>{if(e.key==='Enter'){location.href='shop.html?q='+encodeURIComponent(i.value);}};
-  }
- });
-}
-setInterval(terjemah,600);terjemah();
-</script>
-<script>
-(function(){
-let mau=null;
-function catat(e){
- let t=(e.target.innerText||'').
-  if(t==='ID')mau='id';
-if(t==='EN')mau='en';
-}
-document.addEventListener('touchstart',catat,true);
-document.addEventListener('mousedown',catat,true);
-let asli=Storage.prototype.setItem;
-Storage.prototype.setItem=function(k,v){
- if(k==='aerthorn_lang'&&mau)v=mau;
- return asli.call(this,k,v);
-};
-let kamus={
-'PREMIUM OUTDOOR APPAREL':'PAKAIAN OUTDOOR PREMIUM',
-'BUILT FOR EXCELLENCE.':'DIBANGUN UNTUK KEUNGGULAN.',
-'Designed for those who explore beyond limits.':'Dirancang untuk mereka yang menjelajah melampaui batas.',
-'Discover the new standard of outdoor excellence with AERTHORN.':'Temukan standar baru keunggulan outdoor bersama AERTHORN.',
-'SHOP NOW':'BELANJA SEKARANG',
-'AERTHORN IDENTITY':'IDENTITAS AERTHORN',
-'QUIET LOOKS EXPENSIVE.':'DIAM TERLIHAT MAHAL.',
-'SILENCE LOOKS EXPENSIVE.':'DIAM TERLIHAT MAHAL.',
-'Not for everyone. Made for the few.':'Bukan untuk semua orang. Dibuat untuk yang terpilih.',
-'Quality, character, and exclusivity in every detail.':'Kualitas, karakter, dan eksklusivitas di setiap detail.',
-'EXPLORE OUR COLLECTION':'JELAJAHI KOLEKSI KAMI',
-'FEATURED PRODUCTS':'PRODUK UNGGULAN',
-'MEN COLLECTION':'KOLEKSI PRIA',
-'WOMEN COLLECTION':'KOLEKSI WANITA',
-'ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL',
-'COMING SOON':'SEGERA HADIR',
-'EXCLUSIVE RELEASE':'RILIS EKSKLUSIF',
-'LIMITED EDITION':'EDISI TERBATAS',
-'Only 100 pieces produced.':'Hanya 100 pcs diproduksi.',
-'Every piece carries its own unique identity.':'Setiap pcs punya identitas uniknya sendiri.',
-'Own a piece of the AERTHORN legacy.':'Miliki bagian dari warisan AERTHORN.',
-'LIMITED DROP CLOSED':'DROP TERBATAS DITUTUP',
-'DISCOVER THE COLLECTION':'LIHAT KOLEKSINYA',
-'BUILT FOR EXCELLENCE':'DIBANGUN UNTUK KEUNGGULAN',
-'HOME':'BERANDA','SHOP':'BELANJA','ABOUT':'TENTANG',
-'Shop':'Belanja','Home':'Beranda','Account':'Akun',
-'© 2026 AERTHORN. ALL RIGHTS RESERVED.':'© 2026 AERTHORN. SELURUH HAK CIPTA DILINDUNGI.'
- 'BUILT FOR':'DIBANGUN UNTUK','EXCELLENCE.':'KEUNGGULAN.',
-};
-let balik={};for(let k in kamus)balik[kamus[k]]=k;
-function jalan(){
- let id=(localStorage.getItem('aerthorn_lang')||'id')==='id';
- let peta=id?kamus:balik;
- let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
- while(n=w.nextNode()){
-  let t=n.nodeValue.trim().replace(/\s+/g,' ');
-if(peta[t])n.nodeValue=peta[t];
- }
-}
-let kunci=setInterval(function(){
- for(let i=1;i<10000;i++){if(i!==kunci)clearInterval(i);}
- jalan();
-},50);
-setTimeout(()=>clearInterval(kunci),5000);
-})();
-</<script>
+
 function toggleSearch(){let b=document.getElementById('searchBar');b.style.display=b.style.display==='block'?'none':'block';if(b.style.display==='block')document.getElementById('searchInput').focus();}
 function doSearch(v){let q=(v||document.getElementById('searchInput').value).trim();if(q)location.href='shop.html?q='+encodeURIComponent(q);return false;}
+
+function terapkanBahasa(){
+ let lang=localStorage.getItem('aerthorn_lang')||'en';
+ document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=el.dataset[lang];});
+ document.getElementById('langBtn').textContent=lang==='en'?'ID':'EN';
+ document.getElementById('searchInput').placeholder=lang==='id'?'Cari produk...':'Search product...';
+ document.documentElement.lang=lang;
+}
+function toggleLang(){
+ let sekarang=localStorage.getItem('aerthorn_lang')||'en';
+ localStorage.setItem('aerthorn_lang',sekarang==='en'?'id':'en');
+ terapkanBahasa();tickDrop();
+}
+terapkanBahasa();
+
+function segarkanBadge(){
+ let cart=[];try{cart=JSON.parse(localStorage.getItem('aerthorn_cart')||'[]');}catch(e){}
+ let total=cart.reduce((s,i)=>s+(i.qty||1),0);
+ let badge=document.getElementById('cart-badge');
+ badge.textContent=total;badge.style.display=total?'flex':'none';
+ let atas=document.getElementById('cart-count');if(atas)atas.textContent=total;
+}
+segarkanBadge();
 </script>
 </body>
 </html>
