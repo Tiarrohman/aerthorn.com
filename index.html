@@ -201,7 +201,7 @@ function terjemah(){
  let n;while(n=jalan.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
  document.querySelectorAll('button,a').forEach(b=>{
   let t=b.innerText.trim().toUpperCase();
-  if(t.includes('MASUKKAN KE')||t.includes('ADD TO BAG')){
+  if(t.includes('MASUKKAN KE')||t.includes('ADD TO BAG')||t=='COMING SOON'||t=='SEGERA HADIR'){
    b.innerText=id?'SEGERA HADIR':'COMING SOON';
    b.style.opacity='.55';b.style.pointerEvents='none';
    b.onclick=e=>{e.preventDefault();return false;};
