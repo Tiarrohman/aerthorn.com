@@ -1,14 +1,42 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin AERTHORN</title><style>body{font-family:Arial,sans-serif;background:#0a0a0a;color:#eee;margin:0;padding:24px}h1{letter-spacing:3px}.kartu{border:1px solid #333;padding:16px;margin:12px 0}select,input,button{padding:8px;margin:4px 4px 4px 0}button{background:#fff;border:0;cursor:pointer;font-weight:bold}</style></head><body><h1>ADMIN AERTHORN</h1><div id="daftar"></div><script>
-if(prompt('Password admin')!=='aerthorn123'){document.body.innerHTML='<h1>Akses ditolak</h1>';throw new Error('stop');}
+let PW=prompt('Password admin');
+document.body.style.display='none';
 let orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');
 let tahap=['Menunggu konfirmasi','Diproses','Dikirim','Selesai'];
 document.getElementById('daftar').innerHTML=orders.length?orders.map(o=>'<div class="kartu"><b>'+new Date(o.id).toLocaleString('id-ID')+'</b><br>'+o.items.map(i=>i.nama+' x'+i.qty).join(', ')+'<br>Total Rp'+o.total.toLocaleString('id-ID')+' · '+o.bayar+(o.alamat?'<br>'+o.nama+' · '+o.wa+'<br>'+o.alamat:'')+'<br><select id="s'+o.id+'">'+tahap.map(t=>'<option'+(t==o.status?' selected':'')+'>'+t+'</option>').join('')+'</select><input id="r'+o.id+'" placeholder="Nomor resi" value="'+(o.resi||'')+'"><button onclick="simpan('+o.id+')">Simpan</button></div>').join(''):'<p>Belum ada pesanan.</p>';
 function simpan(id){let o=orders.find(x=>x.id==id);o.status=document.getElementById('s'+id).value;o.resi=document.getElementById('r'+id).value.trim();localStorage.setItem('aerthorn_orders',JSON.stringify(orders));alert('Tersimpan: '+o.status+(o.resi?' · Resi '+o.resi:''));}
-</script><h2>Kode Verifikasi Produk</h2><button onclick="buatKode()">Buat 10 Kode Baru</button><div id="kodeList"></div><script>
-let pdb=JSON.parse(localStorage.getItem('aerthorn_produk')||'[]');
-function renderKode(){document.getElementById('kodeList').innerHTML=pdb.length?pdb.map(p=>'<div class="kartu"><b>'+p.kode+'</b> · '+p.produk+'<br>'+(p.pemilik?'Diklaim: '+p.pemilik+' · '+p.wa:'Belum diklaim')+'<br><a style="color:#fff" target="_blank" href="verifikasi.html?kode='+p.kode+'">Buka QR / verifikasi</a></div>').join(''):'<p>Belum ada kode.</p>';}
-function buatKode(){let huruf='ABCDEFGHJKMNPQRSTUVWXYZ23456789';for(let i=0;i<10;i++){let k;do{k='ATH-'+Array.from({length:5},()=>huruf[Math.floor(Math.random()*huruf.length)]).join('');}while(pdb.some(p=>p.kode==k));pdb.push({kode:k,produk:'Jaket Aerthorn Wanita',pemilik:'',wa:''});}localStorage.setItem('aerthorn_produk',JSON.stringify(pdb));renderKode();alert('10 kode baru dibuat');}
-renderKode();
+</script><h2>Kode Verifikasi Produk</h2>
+<div class="kartu">
+<input id="namaProdukKode" placeholder="Nama produk, misal Jaket Aerthorn Pria">
+<select id="tipeKode"><option value="limited">Limited</option><option value="reguler">Reguler</option></select>
+<input id="jumlahKode" type="number" value="10" style="width:60px">
+<button onclick="buatKode()">Buat Kode Baru</button>
+</div>
+<div id="kodeList"><p>Memuat kode dari database...</p></div><script>
+const SB='https://pdcyudpmlzbfujslonxs.supabase.co';
+const KEY='sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb';
+async function rpc(nama,isi){let r=await fetch(SB+'/rest/v1/rpc/'+nama,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(isi)});if(!r.ok)throw new Error(await r.text());return r.json();}
+function aman(s){let d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+let pdb=[];
+async function muatKode(){
+try{pdb=await rpc('admin_lihat_kode',{p_password:PW});}
+catch(e){document.body.style.display='block';document.body.innerHTML='<h1>Akses ditolak</h1><p>Password salah.</p>';return;}
+document.body.style.display='block';renderKode();}
+function renderKode(){document.getElementById('kodeList').innerHTML=pdb.length?pdb.map(p=>'<div class="kartu"><b>'+aman(p.kode)+'</b> · '+aman(p.produk)+' · '+aman(p.tipe)+'<br>'+(p.pemilik?'Diklaim: '+aman(p.pemilik)+' · '+aman(p.wa):'Belum diklaim')+'<br><a style="color:#fff" target="_blank" href="verifikasi.html?kode='+encodeURIComponent(p.kode)+'">Buka QR / verifikasi</a> <button onclick="hapusKode(\''+p.kode+'\')">Hapus</button></div>').join(''):'<p>Belum ada kode.</p>';}
+async function buatKode(){
+let produk=document.getElementById('namaProdukKode').value.trim();
+let tipe=document.getElementById('tipeKode').value;
+let jumlah=Number(document.getElementById('jumlahKode').value)||10;
+if(!produk)return alert('Isi nama produk dulu');
+let huruf='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let jadi=0;
+for(let i=0;i<jumlah;i++){
+let k='ATH-'+Array.from({length:5},()=>huruf[Math.floor(Math.random()*huruf.length)]).join('');
+try{if(await rpc('admin_tambah_kode',{p_password:PW,p_kode:k,p_produk:produk,p_tipe:tipe}))jadi++;}catch(e){alert('Gagal bikin kode');break;}
+}
+await muatKode();alert(jadi+' kode baru dibuat');}
+async function hapusKode(k){if(!confirm('Hapus kode '+k+'?'))return;
+try{await rpc('admin_hapus_kode',{p_password:PW,p_kode:k});await muatKode();}catch(e){alert('Gagal hapus');}}
+muatKode();
 </script><h2>Produk</h2>
 <div class="kartu">
   <input id="np" placeholder="Nama produk">
