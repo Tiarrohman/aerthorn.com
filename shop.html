@@ -277,5 +277,27 @@ setTimeout(function(){
  for(let i=1;i<10000;i++)clearInterval(i);
 },800);
 </script>
+<script>
+setTimeout(function(){
+ let id=(localStorage.getItem('aerthorn_lang')||'id')==='id';
+ document.querySelectorAll('*').forEach(e=>{
+  if(e.children.length!==0)return;
+  let t=(e.innerText||'').trim();
+  let pants=t==='AERTHORN PANTS';
+  let jaket=t.startsWith('ANTLER SHELL');
+  if(!pants&&!jaket)return;
+  let c=e;
+  for(let i=0;i<6&&c.parentElement;i++){
+   c=c.parentElement;
+   let label=[...c.querySelectorAll('*')].find(x=>x.children.length===0&&['REGULER','REGULAR','LIMITED DROP · PRE-ORDER'].includes((x.innerText||'').trim()));
+   let judul=[...c.querySelectorAll('*')].filter(x=>x.children.length===0&&/ANTLER SHELL|AERTHORN PANTS/.test(x.innerText||''));
+   if(label&&judul.length===1){
+    label.innerText=pants?(id?'REGULER':'REGULAR'):'LIMITED DROP · PRE-ORDER';
+    break;
+   }
+  }
+ });
+},1000);
+</script>
 </body>
 </html>
