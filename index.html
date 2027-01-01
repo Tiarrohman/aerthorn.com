@@ -216,5 +216,56 @@ function terjemah(){
 }
 setInterval(terjemah,600);terjemah();
 </script>
- </body>
+<script>
+(function(){
+let kamus={
+'APPAREL OUTDOOR PREMIUM':'PAKAIAN OUTDOOR PREMIUM',
+'BUILT FOR EXCELLENCE.':'DIBANGUN UNTUK KEUNGGULAN.',
+'Designed for those who explore beyond limits.':'Dirancang untuk mereka yang menjelajah melampaui batas.',
+'Discover the new standard of outdoor excellence with AERTHORN.':'Temukan standar baru keunggulan outdoor bersama AERTHORN.',
+'SHOP NOW':'BELANJA SEKARANG',
+'AERTHORN IDENTITY':'IDENTITAS AERTHORN',
+'QUIET LOOKS EXPENSIVE.':'DIAM TERLIHAT MAHAL.',
+'Not for everyone. Made for the few. Quality, character, and exclusivity in every detail.':'Bukan untuk semua orang. Dibuat untuk yang terpilih. Kualitas, karakter, dan eksklusivitas di setiap detail.',
+'Bukan untuk semua orang. Dibuat untuk yang terpilih.':'Not for everyone. Made for the few.',
+'Kualitas, karakter, dan eksklusivitas di setiap detail.':'Quality, character, and exclusivity in every detail.',
+'EXPLORE OUR COLLECTION':'JELAJAHI KOLEKSI KAMI',
+'FEATURED PRODUCTS':'PRODUK UNGGULAN',
+'MEN COLLECTION':'KOLEKSI PRIA',
+'WOMEN COLLECTION':'KOLEKSI WANITA',
+'ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL',
+'COMING SOON':'SEGERA HADIR',
+'EXCLUSIVE RELEASE':'RILIS EKSKLUSIF',
+'LIMITED EDITION':'EDISI TERBATAS',
+'Only 100 pcs produced.':'Hanya 100 pcs diproduksi.',
+'Each piece has its own unique identity.':'Setiap pcs punya identitas uniknya sendiri.',
+'Own a piece of AERTHORN legacy.':'Miliki bagian dari warisan AERTHORN.',
+'LIMITED DROP CLOSED':'DROP TERBATAS DITUTUP',
+'VIEW THE COLLECTION':'LIHAT KOLEKSINYA',
+'BUILT FOR EXCELLENCE':'DIBANGUN UNTUK KEUNGGULAN',
+'HOME':'BERANDA','SHOP':'BELANJA','ABOUT':'TENTANG','ACCOUNT':'AKUN',
+'© 2026 AERTHORN. ALL RIGHTS RESERVED.':'© 2026 AERTHORN. SELURUH HAK CIPTA DILINDUNGI.'
+};
+let balik={};for(let k in kamus)balik[kamus[k]]=k;
+function jalan(){
+ let id=(localStorage.getItem('aerthorn_lang')||'id')==='id';
+ let peta=id?kamus:balik;
+ let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+ while(n=w.nextNode()){
+  let t=n.nodeValue.trim();
+  if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);
+ }
+}
+let kunci=setInterval(function(){
+ for(let i=1;i<10000;i++){if(i!==kunci)clearInterval(i);}
+ jalan();
+},50);
+setTimeout(()=>clearInterval(kunci),5000);
+document.addEventListener('click',function(e){
+ let t=(e.target.innerText||'').trim();
+ if(t==='EN'||t==='ID'){localStorage.setItem('aerthorn_lang',t.toLowerCase());location.reload();}
+},true);
+})();
+</script> 
+</body>
 </html>
