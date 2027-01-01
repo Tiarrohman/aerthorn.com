@@ -96,6 +96,7 @@ async function konfirmasi(){
   });
   masukDatabase=r.ok;
  }catch(e){masukDatabase=false;}
+ if(masukDatabase)fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/kurangi_stok',{method:'POST',headers:{'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Content-Type':'application/json'},body:JSON.stringify({p_items:cart})}).catch(()=>{});
 
  /* cadangan lokal */
  let orders=[];try{orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');}catch(e){}
