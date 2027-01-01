@@ -104,7 +104,7 @@ const id=new URLSearchParams(location.search).get("id")||"men";
 const mentah=ambilProduk().find(x=>x.slug===id)||ambilProduk()[0];
 const p={cat:mentah.koleksi,name:mentah.nama,price:formatRupiah(mentah.harga),img:mentah.gambar,desc:mentah.deskripsi,po:mentah.po,stok:mentah.stok||0,stokUkuran:mentah.stokUkuran||{}};
 const isCelana=/pants|celana/i.test(id+" "+p.name+" "+p.cat);
-const isLimited=(typeof PRODUK_LIMITED!=="undefined")&&PRODUK_LIMITED.includes(id);
+const isLimited=!isCelana&&(typeof PRODUK_LIMITED!=="undefined")&&PRODUK_LIMITED.includes(id);
 document.title=p.name+" | AERTHORN";
 document.getElementById("p-img").src=p.img;
 document.getElementById("p-cat").textContent=p.cat;
@@ -132,7 +132,7 @@ if(isCelana){
  panduan+=tabel('REKOMENDASI UKURAN CELANA',['Ukuran','Lingkar Pinggang','Panjang Celana','Rekomendasi'],
  [['S','68 - 74 cm','98 cm','S'],['M','74 - 80 cm','100 cm','M'],['L','80 - 86 cm','102 cm','L'],['XL','86 - 92 cm','104 cm','XL'],['XXL','92 - 98 cm','106 cm','XXL']]);
  panduan+='<div class="kotak"><div class="kepala-kotak"><b>CARA UKUR PINGGANG</b></div><ul><li>Lingkarkan meteran di pinggang tempat celana biasa dipakai, jangan ditarik kencang.</li><li>Kalau di antara dua ukuran, ambil yang lebih besar biar bebas gerak.</li><li>Panjang celana diukur dari pinggang sampai ujung bawah.</li></ul></div>';
- panduan+='<div style="margin:24px 0;font-size:14px;line-height:1.7"><b>BAHAN</b><br>Nylon ringan, cepat kering, bebas bergerak di segala medan<br><br><b>PERAWATAN</b><br>Cuci mesin air dingin<br>Jangan pakai pemutih<br>Keringkan di tempat teduh<br>Setrika suhu rendah</div>';
+ panduan+='<div style="margin:24px 0;font-size:14px;line-height:1.7"><b>BAHAN</b><br>Outer: Membran waterproof 3-layer<br>Lining: 100% Polyester<br><br><b>PERAWATAN</b><br>Cuci mesin air hangat 40°C<br>Jangan pakai pemutih / pelembut<br>Keringkan mesin suhu sedang 20 menit buat aktifin lagi lapisan anti airnya<br>Setrika suhu rendah, tanpa uap</div>';
  panduan+='<div class="kotak"><div class="kepala-kotak"><b>CATATAN PENTING</b></div><ul><li>Ukuran dapat berbeda tergantung bentuk tubuh masing-masing.</li><li>Pastikan pinggang nyaman saat duduk dan jongkok.</li><li>Jika masih ragu, hubungi admin kami.</li></ul></div>';
 }else{
  panduan+='<p style="margin:0 0 16px">Pilih ukuran yang paling pas untuk kenyamanan maksimal</p>';
