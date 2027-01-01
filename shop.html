@@ -231,5 +231,37 @@ function jalan(){
 setInterval(jalan,200);jalan();
 })();
 </script>
-  </body>
+  <script>
+(function(){
+function lang(){return localStorage.getItem('aerthorn_lang')||'id';}
+function kartu(el){
+ let c=el;
+ for(let i=0;i<6&&c.parentElement;i++){
+  c=c.parentElement;
+  let judul=[...c.querySelectorAll('*')].filter(x=>x.children.length===0&&/ANTLER SHELL|AERTHORN PANTS/.test(x.innerText||''));
+  if(judul.length===1&&(c.innerText||'').includes('DROP'))return c;
+ }
+ return null;
+}
+function jalan(){
+ document.querySelectorAll('*').forEach(e=>{
+  if(e.children.length!==0)return;
+  let t=(e.innerText||'').trim();
+  let pants=t==='AERTHORN PANTS';
+  let jaket=t.startsWith('ANTLER SHELL');
+  if(!pants&&!jaket)return;
+  let c=kartu(e);if(!c)return;
+  c.querySelectorAll('*').forEach(x=>{
+   if(x.children.length!==0)return;
+   let s=(x.innerText||'').trim();
+   if(['REGULER','REGULAR','LIMITED DROP · PRE-ORDER','LIMITED DROP'].includes(s)){
+    x.innerText=pants?(lang()==='id'?'REGULER':'REGULAR'):'LIMITED DROP · PRE-ORDER';
+   }
+  });
+ });
+}
+setInterval(jalan,100);jalan();
+})();
+</script>
+</body>
 </html>
