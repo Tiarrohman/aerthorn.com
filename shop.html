@@ -263,5 +263,14 @@ function jalan(){
 setInterval(jalan,100);jalan();
 })();
 </script>
+<script>
+document.addEventListener('click',function(e){
+ let t=(e.target.innerText||'').trim();
+ if(t==='EN'||t==='ID'){
+  localStorage.setItem('aerthorn_lang',t.toLowerCase());
+  location.reload();
+ }
+},true);
+</script>
 </body>
 </html>
