@@ -4,103 +4,131 @@
 <title>Admin AERTHORN</title>
 <style>
 body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:12px}
-button{background:#fff;color:#000;border:0;padding:8px 12px;border-radius:6px;font-weight:bold}
+button{background:#fff;color:#000;border:0;padding:8px 12px;border-radius:6px;font-weight:bold;margin:2px}
 button.merah{background:#c0392b;color:#fff}
-input{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #444;background:#222;color:#eee;box-sizing:border-box}
+button.aktif{background:#f5c518}
+input,select,textarea{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #444;background:#222;color:#eee;box-sizing:border-box}
 .card{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:12px;margin:10px 0}
 .row{display:flex;gap:6px}.row>*{flex:1}
-small{color:#aaa}.tab{margin-right:6px}
+small{color:#aaa}a{color:#7cf}
 </style></head><body>
-<h2>Admin AERTHORN V9</h2>
-<button class="tab" onclick="show('pesanan')">Pesanan</button>
-<button class="tab" onclick="show('produk')">Produk</button>
-<button class="tab" onclick="show('kode')">Kode</button>
-<div id="isi">Memuat V9...</div>
+<h2>Admin AERTHORN FINAL</h2>
+<button onclick="show('pesanan')">Pesanan</button>
+<button onclick="show('produk')">Produk</button>
+<button onclick="show('kode')">Kode Promo</button>
+<button onclick="show('nomor')">Kode Nomor</button>
+<div id="isi">Memuat...</div>
 <script>
-window.onerror=function(m){document.getElementById('isi').innerHTML='<p style="color:#f66">ERROR: '+m+'</p>';};
+window.onerror=m=>document.getElementById('isi').innerHTML='<p style="color:#f66">ERROR: '+m+'</p>';
 const SB='https://pdcyudpmlzbfujslonxs.supabase.co';
 const KEY='sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb';
 let PW=sessionStorage.getItem('pw')||prompt('Password admin');
 sessionStorage.setItem('pw',PW);
-let ORDERS=[],PRODUK=[];
+let ORDERS=[],PRODUK=[],KODE=[],NOMOR=[],FILTER='semua';
 async function rpc(fn,body){
   const c=new AbortController();setTimeout(()=>c.abort(),15000);
   const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,
     headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
     body:JSON.stringify(body)});
-  const t=await r.text();
-  if(!r.ok)throw new Error(fn+': '+t);
+  const t=await r.text();if(!r.ok)throw new Error(fn+': '+t);
   return t?JSON.parse(t):null;
 }
 const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const batal=s=>String(s||'').toLowerCase().includes('batal');
 function fmtItems(it){
   if(typeof it==='string')return it;
-  const a=Array.isArray(it)?it:[it];
-  return a.map(x=>`${x.nama||x.name||''} (${x.ukuran||x.size||''}) x${x.qty||x.jumlah||1}`).join(', ');
+  return (Array.isArray(it)?it:[it]).map(x=>`${x.nama||x.name||''} (${x.ukuran||x.size||''}) x${x.qty||x.jumlah||1}`).join(', ');
 }
 function parseItems(it){
-  if(typeof it!=='string'){
-    const a=Array.isArray(it)?it:[it];
-    return a.map(x=>({nama:x.nama||x.name||'',ukuran:x.ukuran||x.size||'',qty:+(x.qty||x.jumlah||1)}));
-  }
+  if(typeof it!=='string')return (Array.isArray(it)?it:[it]).map(x=>({nama:x.nama||x.name||'',ukuran:x.ukuran||x.size||'',qty:+(x.qty||x.jumlah||1)}));
   return it.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
     const m=s.match(/^(.*?)\s*\(([^)]+)\)\s*x\s*(\d+)$/i);
     return m?{nama:m[1].trim(),ukuran:m[2].trim(),qty:+m[3]}:{nama:s,ukuran:'',qty:1};
   });
 }
 async function show(tab){
-  const el=document.getElementById('isi');el.innerHTML='Memuat V9...';
+  const el=document.getElementById('isi');el.innerHTML='Memuat...';
   try{
     if(tab==='pesanan')await viewPesanan(el);
     if(tab==='produk')await viewProduk(el);
-    if(tab==='kode')await viewKode(el);
+    if(tab==='kode')await viewKode(el,'kode');
+    if(tab==='nomor')await viewKode(el,'nomor');
   }catch(e){el.innerHTML='<p style="color:#f66">'+esc(e.message)+'</p>';}
 }
+/* ===== PESANAN ===== */
 async function viewPesanan(el){
   ORDERS=await rpc('admin_lihat_pesanan',{p_password:PW})||[];
-  el.innerHTML=ORDERS.map((o,i)=>`<div class="card">
+  const total=ORDERS.filter(o=>!batal(o.status)).reduce((a,o)=>a+ +o.total,0);
+  el.innerHTML=`<p>Total ${ORDERS.length} pesanan | Omzet (tanpa batal): <b>${rp(total)}</b></p>
+  <input id="cari" placeholder="Cari nama / id / WA" oninput="renderPesanan()">
+  <div>${['semua','Menunggu Pembayaran','Diproses','Dikirim','Selesai','Dibatalkan'].map(s=>
+    `<button class="${FILTER===s?'aktif':''}" onclick="FILTER='${s}';renderPesanan()">${s}</button>`).join('')}</div>
+  <div id="list"></div>`;
+  renderPesanan();
+}
+function renderPesanan(){
+  const q=(document.getElementById('cari').value||'').toLowerCase();
+  document.getElementById('list').innerHTML=ORDERS.map((o,i)=>({o,i}))
+  .filter(({o})=>(FILTER==='semua'||o.status===FILTER)&&
+    JSON.stringify(o).toLowerCase().includes(q))
+  .map(({o,i})=>`<div class="card">
     <b>#${o.id} ${esc(o.nama)}</b> <small>${esc(o.created_at||'')}</small><br>
     ${esc(fmtItems(o.items))}<br>
     Total: <b>${rp(o.total)}</b> (ongkir ${rp(o.ongkir)})<br>
     <small>${esc(o.alamat||'')} ${esc(o.kota||'')} ${esc(o.kode_pos||'')}<br>
-    WA: ${esc(o.wa||o.telepon||'')} | Kurir: ${esc(o.kurir||'')} ${esc(o.layanan||'')}</small>
+    Kurir: ${esc(o.kurir||'')} ${esc(o.layanan||'')}</small><br>
+    <a target="_blank" href="https://wa.me/${String(o.wa||o.telepon||'').replace(/^0/,'62').replace(/\D/g,'')}">Chat WA ${esc(o.wa||o.telepon||'')}</a>
     <div class="row">
-      <input id="st${i}" value="${esc(o.status||'')}" placeholder="status">
+      <select id="st${i}">${['Menunggu Pembayaran','Diproses','Dikirim','Selesai','Dibatalkan'].map(s=>
+        `<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>
       <input id="resi${i}" value="${esc(o.resi||'')}" placeholder="resi">
     </div>
     <button onclick="simpanPesanan(${i})">Simpan</button>
-    <small>Status batal = stok otomatis balik. Ketik persis: batal</small>
-  </div>`).join('')||'Belum ada pesanan';
+    <small>Dibatalkan = stok balik, batal dibatalin = stok kepotong lagi</small>
+  </div>`).join('')||'Tidak ada pesanan';
 }
 async function simpanPesanan(i){
-  const o=ORDERS[i];
-  const status=document.getElementById('st'+i).value.trim();
-  const resi=document.getElementById('resi'+i).value.trim();
+  const o=ORDERS[i],status=document.getElementById('st'+i).value,resi=document.getElementById('resi'+i).value.trim();
   try{
-    const batal=s=>String(s||'').toLowerCase().includes('batal');
-if(batal(status)&&!batal(o.status))await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
-if(!batal(status)&&batal(o.status))await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
+    if(batal(status)&&!batal(o.status))await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
+    if(!batal(status)&&batal(o.status))await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
     await rpc('admin_update_pesanan',{p_password:PW,p_id:o.id,p_status:status,p_resi:resi});
     alert('Tersimpan');show('pesanan');
   }catch(e){alert('GAGAL: '+e.message);}
+}
+/* ===== PRODUK ===== */
+function formProduk(p,i){
+  const s=p.stok||{};
+  return `<div class="card">
+    <label>ID (unik, jangan diganti kalau sudah ada)</label><input id="pid${i}" value="${esc(p.id||'')}">
+    <label>Nama</label><input id="pnama${i}" value="${esc(p.nama||'')}">
+    <label>Harga</label><input id="pharga${i}" type="number" value="${p.harga||0}">
+    <label>Kategori</label><input id="pkat${i}" value="${esc(p.kategori||'')}">
+    <label>Gambar (URL)</label><input id="pgambar${i}" value="${esc(p.gambar||p.image||'')}">
+    <label>Deskripsi</label><textarea id="pdesk${i}">${esc(p.deskripsi||'')}</textarea>
+    <div class="row">${['S','M','L','XL'].map(u=>`<div><label>Stok ${u}</label><input id="pstok${i}${u}" type="number" value="${s[u]??0}"></div>`).join('')}</div>
+    <button onclick="simpanProduk(${i})">Simpan</button>
+    ${i>=0?`<button class="merah" onclick="hapusProduk(${i})">Hapus</button>`:''}
+  </div>`;
 }
 async function viewProduk(el){
   const r=await fetch(SB+'/rest/v1/produk?select=*&order=nama',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
   if(!r.ok)throw new Error(await r.text());
   PRODUK=await r.json();
-  el.innerHTML=PRODUK.map((p,i)=>{const s=p.stok||{};return `<div class="card">
-    <b>${esc(p.nama)}</b> <small>${esc(p.id)}</small>
-    <label>Harga</label><input id="harga${i}" type="number" value="${p.harga||0}">
-    <div class="row">${['S','M','L','XL'].map(u=>`<div><label>${u}</label><input id="stok${i}${u}" type="number" value="${s[u]??0}"></div>`).join('')}</div>
-    <button onclick="simpanProduk(${i})">Simpan</button>
-    <button class="merah" onclick="hapusProduk(${i})">Hapus</button>
-  </div>`}).join('');
+  el.innerHTML='<h3>Tambah produk baru</h3>'+formProduk({},-1)+'<h3>Produk ada</h3>'+
+    PRODUK.map((p,i)=>formProduk(p,i)).join('');
 }
 async function simpanProduk(i){
-  const p={...PRODUK[i]};
-  p.harga=+document.getElementById('harga'+i).value;
-  p.stok={};['S','M','L','XL'].forEach(u=>p.stok[u]=+document.getElementById('stok'+i+u).value);
+  const p=i>=0?{...PRODUK[i]}:{};
+  p.id=document.getElementById('pid'+i).value.trim();
+  p.nama=document.getElementById('pnama'+i).value.trim();
+  p.harga=+document.getElementById('pharga'+i).value;
+  p.kategori=document.getElementById('pkat'+i).value.trim();
+  p.gambar=document.getElementById('pgambar'+i).value.trim();
+  p.deskripsi=document.getElementById('pdesk'+i).value.trim();
+  p.stok={};['S','M','L','XL'].forEach(u=>p.stok[u]=+document.getElementById('pstok'+i+u).value);
+  if(!p.id||!p.nama)return alert('ID dan nama wajib diisi');
   try{await rpc('admin_simpan_produk',{p_password:PW,p_data:p});alert('Tersimpan');show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
@@ -109,12 +137,38 @@ async function hapusProduk(i){
   try{await rpc('admin_hapus_produk',{p_password:PW,p_id:String(PRODUK[i].id)});show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
-async function viewKode(el){
-  const k=await rpc('admin_lihat_kode',{p_password:PW})||[];
-  const n=await rpc('admin_lihat_kode_nomor',{p_password:PW})||[];
-  el.innerHTML='<h3>Kode promo</h3><pre>'+esc(JSON.stringify(k,null,1))+'</pre><h3>Kode nomor</h3><pre>'+esc(JSON.stringify(n,null,1))+'</pre>';
+/* ===== KODE PROMO & KODE NOMOR ===== */
+async function viewKode(el,jenis){
+  const data=await rpc(jenis==='kode'?'admin_lihat_kode':'admin_lihat_kode_nomor',{p_password:PW})||[];
+  if(jenis==='kode')KODE=data;else NOMOR=data;
+  const contoh=jenis==='kode'?{kode:'HEMAT10',persen:10,aktif:true}:{kode:'AER001',nomor:1,aktif:true};
+  el.innerHTML=`<h3>${jenis==='kode'?'Kode Promo':'Kode Nomor'}</h3>
+  <p><small>Edit langsung JSON-nya. Tambah baru: isi form kosong di bawah.</small></p>
+  <div class="card"><textarea id="baru" rows="4">${esc(JSON.stringify(contoh,null,1))}</textarea>
+  <button onclick="simpanKode('${jenis}',-1)">Tambah</button></div>`+
+  data.map((k,i)=>`<div class="card">
+    <textarea id="kode${i}" rows="5">${esc(JSON.stringify(k,null,1))}</textarea>
+    <button onclick="simpanKode('${jenis}',${i})">Simpan</button>
+    <button class="merah" onclick="hapusKode('${jenis}',${i})">Hapus</button>
+  </div>`).join('');
+}
+async function simpanKode(jenis,i){
+  let data;
+  try{data=JSON.parse(document.getElementById(i<0?'baru':'kode'+i).value);}
+  catch(e){return alert('JSON salah: '+e.message);}
+  try{
+    await rpc(jenis==='kode'?'admin_simpan_kode':'admin_simpan_kode_nomor',{p_password:PW,p_data:data});
+    alert('Tersimpan');show(jenis);
+  }catch(e){alert('GAGAL: '+e.message);}
+}
+async function hapusKode(jenis,i){
+  const k=(jenis==='kode'?KODE:NOMOR)[i];
+  if(!confirm('Hapus '+JSON.stringify(k)+'?'))return;
+  try{
+    await rpc(jenis==='kode'?'admin_hapus_kode':'admin_hapus_kode_nomor',
+      {p_password:PW,p_id:String(k.id??k.kode??'')});
+    show(jenis);
+  }catch(e){alert('GAGAL: '+e.message);}
 }
 show('pesanan');
-</script>
-</body>
-</html>
+</script></body></html>
