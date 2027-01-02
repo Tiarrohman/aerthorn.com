@@ -116,6 +116,7 @@ async function simpanPesanan(i){
 function formProduk(p,i){
   const s=p.stokUkuran||p.stok||{};
   const total=['S','M','L','XL','XXL'].reduce((a,u)=>a+(+s[u]||0),0);
+  const limited=['men','women'].includes(p.slug);
   return `<div class="card">
     <label>ID</label><input id="pid${i}" value="${esc(p.id||'')}">
     <label>Slug</label><input id="pslug${i}" value="${esc(p.slug||'')}">
@@ -125,7 +126,7 @@ function formProduk(p,i){
     <label>Gambar (URL)</label><input id="pgambar${i}" value="${esc(p.gambar||p.image||'')}">
     <label>Deskripsi</label><textarea id="pdesk${i}">${esc(p.deskripsi||'')}</textarea>
     <div class="row">${['S','M','L','XL','XXL'].map(u=>`<div><label>Stok ${u}</label><input id="pstok${i}${u}" type="number" value="${s[u]??0}"></div>`).join('')}</div>
-    <small>Total stok semua ukuran: <b>${total}</b>${['men','women'].includes(p.slug)?' / 100 pcs limited':''}</small><br>
+    <small>Total stok semua ukuran: <b>${total}</b> / 100 pcs kuota PO${limited?' limited':' reguler'}</small><br>
     <button onclick="simpanProduk(${i})">Simpan</button>
     ${i>=0?`<button class="merah" onclick="hapusProduk(${i})">Hapus</button>`:''}
   </div>`;
@@ -148,7 +149,7 @@ async function simpanProduk(i){
   delete p.kategori;delete p.stok;
   if(!p.id||!p.nama)return alert('ID dan nama wajib diisi');
   const total=Object.values(p.stokUkuran).reduce((a,b)=>a+b,0);
-  if(['men','women'].includes(p.slug)&&total>100)return alert('Total semua ukuran melebihi 100 pcs limited');
+  if(total>100)return alert('Total semua ukuran melebihi kuota PO 100 pcs');
   try{await rpc('admin_simpan_produk',{p_password:PW,p_produk:p});alert('Tersimpan');show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
