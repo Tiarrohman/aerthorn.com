@@ -19,6 +19,8 @@ nav a:hover,nav a.active{color:#fff}
 .shop-head small{color:#999;letter-spacing:4px}
 .shop-head h1{font-family:Georgia,serif;font-weight:normal;letter-spacing:5px;font-size:38px;margin:18px 0}
 .shop-head p{color:#999;font-size:13px;line-height:1.8}
+#po-status{font-size:16px;font-weight:800;letter-spacing:2px;margin-top:20px}
+#po-countdown{font-size:30px;font-weight:800;letter-spacing:3px;margin-top:4px;font-variant-numeric:tabular-nums}
 .products{padding:45px 7% 100px}
 .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
 .product-card{background:#111;padding-bottom:22px}
@@ -76,6 +78,8 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 <small id="head-small">THE COLLECTION</small>
 <h1 id="head-title">SHOP AERTHORN</h1>
 <p id="head-sub">Not for everyone. Made for the few.</p>
+<div id="po-status"></div>
+<div id="po-countdown"></div>
 </section>
 
 <section class="products">
@@ -103,14 +107,47 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 <script>
 let lang=localStorage.getItem('aerthorn_lang')||'id';
 let filterAktif='';
-/* ===== PENGATURAN PO, JADWAL, PROMO & SENSOR DARI ADMIN ===== */
-let SET=null,EARLY_TERPAKAI=0;
+/* ===== PENGATURAN PO, JADWAL, COUNTDOWN, PROMO & SENSOR ===== */
+let SET=null,EARLY_TERPAKAI=0,statusTerakhir=null;
 function poBuka(){
   if(!SET||!SET.po_open)return false;
   const sekarang=Date.now();
   if(SET.po_mulai&&sekarang<new Date(SET.po_mulai).getTime())return false;
   if(SET.po_selesai&&sekarang>=new Date(SET.po_selesai).getTime())return false;
   return true;
+}
+function sisaWaktu(iso){
+  let ms=new Date(iso).getTime()-Date.now();
+  if(ms<0)ms=0;
+  const d=Math.floor(ms/86400000);
+  const j=Math.floor(ms%86400000/3600000);
+  const m=Math.floor(ms%3600000/60000);
+  const s=Math.floor(ms%60000/1000);
+  const p2=n=>String(n).padStart(2,"0");
+  return (d>0?d+(lang==='id'?" hari ":" days "):"")+p2(j)+":"+p2(m)+":"+p2(s);
+}
+function updateCountdown(){
+  const fmt=iso=>new Date(iso).toLocaleString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  let status='',teks='';
+  if(SET){
+    if(!SET.po_open)status=lang==='id'?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
+    else if(SET.po_mulai&&Date.now()<new Date(SET.po_mulai).getTime()){
+      status=(lang==='id'?'PO DIBUKA ':'PO OPENS ')+fmt(SET.po_mulai);
+      teks=sisaWaktu(SET.po_mulai);
+    }
+    else if(poBuka()&&SET.po_selesai){
+      status=(lang==='id'?'PO DITUTUP ':'PO CLOSES ')+fmt(SET.po_selesai);
+      teks=sisaWaktu(SET.po_selesai);
+    }
+    else if(poBuka())status=lang==='id'?'PRE-ORDER DIBUKA':'PRE-ORDER OPEN';
+    else status=lang==='id'?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
+  }
+  document.getElementById('po-status').textContent=status;
+  document.getElementById('po-countdown').textContent=teks;
+  const statusSekarang=poBuka();
+  const berubah=statusTerakhir!==null&&statusTerakhir!==statusSekarang;
+  statusTerakhir=statusSekarang;
+  if(berubah)render();
 }
 function diskonBerlaku(){
   let kandidat=[];
@@ -208,6 +245,7 @@ function render(){
     </div>`;
   }).join('');
   updateBag();
+  updateCountdown();
 }
 const q=new URLSearchParams(location.search).get('q');
 if(q)document.getElementById('cari').value=q;
@@ -220,6 +258,7 @@ fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_tok
  SET=(d&&d.toko)||{};
  EARLY_TERPAKAI=(d&&+d.early_terpakai)||0;
  render();
+ setInterval(updateCountdown,1000);
 }).catch(()=>{SET={po_open:false};render();});
 </script>
 </body>
