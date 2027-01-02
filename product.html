@@ -21,6 +21,8 @@ nav a:hover,nav a.active{color:#fff}
 .product-info small{color:#999;letter-spacing:2px}
 .product-info h3{margin:12px 0;font-size:17px;font-weight:normal;letter-spacing:1px}
 .price{color:#ccc;font-size:14px}
+.price s{color:#777;margin-right:8px}
+.promo{color:#f5c518;font-size:13px;font-weight:bold;margin-top:8px;line-height:1.6}
 .desc{color:#888;font-size:12px;line-height:1.7;margin-top:10px}
 .size-label{color:#999;font-size:10px;letter-spacing:2px;margin:18px 0 8px}
 .sizes{display:flex;gap:8px}
@@ -73,6 +75,7 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 <small id="p-cat"></small>
 <h3 id="p-name"></h3>
 <div class="price" id="p-price"></div>
+<div class="promo" id="p-promo"></div>
 <p class="desc" id="p-desc"></p>
 <div class="size-label">PILIH UKURAN</div>
 <div class="sizes">
@@ -84,7 +87,7 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 </div>
 <div id="p-stok" style="margin:12px 0;font-size:14px;line-height:1.7"></div>
 <div id="p-po" style="margin:12px 0;font-weight:700;letter-spacing:1px"></div>
-<button class="buy-button" id="p-buy" onclick="addToBag()">ADD TO BAG</button>
+<button class="buy-button" id="p-buy" onclick="addToBag()" disabled>MEMUAT...</button>
 <button class="wish" id="btnHati" onclick="toggleWishlist()">♡ Wishlist</button>
 <div id="panduan" style="margin-top:28px"></div>
 </div>
@@ -106,7 +109,6 @@ const p={cat:mentah.koleksi,name:mentah.nama,price:formatRupiah(mentah.harga),im
 const isCelana=/pants|celana/i.test(id+" "+p.name+" "+p.cat);
 const isLimited=!isCelana&&(typeof PRODUK_LIMITED!=="undefined")&&PRODUK_LIMITED.includes(id);
 const kuotaPO=(typeof KUOTA_PO!=="undefined")?KUOTA_PO:100;
-const poTutup=new Date(DROP_TUTUP)<=new Date();
 document.title=p.name+" | AERTHORN";
 document.getElementById("p-img").src=p.img;
 document.getElementById("p-cat").textContent=p.cat;
@@ -114,17 +116,47 @@ document.getElementById("p-name").textContent=p.name;
 document.getElementById("p-price").textContent=p.price;
 document.getElementById("p-desc").textContent=p.desc;
 document.getElementById("p-stok").innerHTML="KUOTA PRE-ORDER<br>"+kuotaPO+" pcs untuk semua ukuran<br>Estimasi produksi 30 hari setelah PO tutup";
-const poEl=document.getElementById("p-po");
-if(isLimited){
- const tick=()=>{let s=Math.floor((new Date(DROP_TUTUP)-Date.now())/1000);
-  if(s<=0){poEl.textContent="LIMITED DROP CLOSED";const b=document.getElementById("p-buy");b.disabled=true;b.textContent="DROP CLOSED";return;}
-  let h=Math.floor(s/86400),j=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),d=s%60;
-  poEl.innerHTML="LIMITED DROP · PRE-ORDER<br>"+h+" Hari : "+String(j).padStart(2,"0")+" Jam : "+String(m).padStart(2,"0")+" Menit : "+String(d).padStart(2,"0")+" Detik";};
- tick();setInterval(tick,1000);
-}else{
- poEl.textContent="REGULAR · PRE-ORDER";
- if(poTutup){const b=document.getElementById("p-buy");b.disabled=true;b.textContent="PO CLOSED";}
+
+/* ===== PENGATURAN PO & PROMO DARI ADMIN ===== */
+let SET=null,EARLY_TERPAKAI=0,DISKON=0,LABEL_PROMO="";
+function hargaFinal(){return Math.round(mentah.harga*(100-DISKON)/100);}
+function poBuka(){return !!(SET&&SET.po_open);}
+function terapkanPengaturan(){
+ const b=document.getElementById("p-buy");
+ const poEl=document.getElementById("p-po");
+ let kandidat=[];
+ if(SET&&SET.promo_aktif&&+SET.promo_persen>0)
+  kandidat.push({persen:+SET.promo_persen,label:(SET.promo_nama||"PROMO")+" -"+SET.promo_persen+"%"});
+ let sisaEarly=0;
+ if(SET&&SET.early_aktif&&+SET.early_persen>0){
+  sisaEarly=Math.max(0,(+SET.early_jumlah||0)-EARLY_TERPAKAI);
+  if(sisaEarly>0)kandidat.push({persen:+SET.early_persen,
+   label:"HARGA SPESIAL "+SET.early_jumlah+" PEMBELI PERTAMA -"+SET.early_persen+"% · sisa "+sisaEarly+" slot"});
+ }
+ kandidat.sort((a,b)=>b.persen-a.persen);
+ DISKON=kandidat.length?kandidat[0].persen:0;
+ LABEL_PROMO=kandidat.length?kandidat[0].label:"";
+ document.getElementById("p-price").innerHTML=DISKON>0
+  ?"<s>"+formatRupiah(mentah.harga)+"</s>"+formatRupiah(hargaFinal())
+  :formatRupiah(mentah.harga);
+ document.getElementById("p-promo").textContent=LABEL_PROMO;
+ if(poBuka()){
+  b.disabled=false;b.textContent="ADD TO BAG";
+  poEl.textContent=(isLimited?"LIMITED DROP":"REGULAR")+" · PRE-ORDER OPEN";
+ }else{
+  b.disabled=true;b.textContent="PO CLOSED";
+  poEl.textContent=(isLimited?"LIMITED DROP":"REGULAR")+" · PO CLOSED";
+ }
 }
+fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
+ method:'POST',
+ headers:{'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Content-Type':'application/json'},
+ body:'{}'
+}).then(r=>r.json()).then(d=>{
+ SET=(d&&d.toko)||{};
+ EARLY_TERPAKAI=(d&&+d.early_terpakai)||0;
+ terapkanPengaturan();
+}).catch(()=>{SET={po_open:false};terapkanPengaturan();});
 
 function tabel(judul,kolom,baris){
  return '<table><tr><th colspan="'+kolom.length+'" class="judul-tabel">'+judul+'</th></tr><tr class="kepala">'+kolom.map(k=>'<th>'+k+'</th>').join('')+'</tr>'+
@@ -159,14 +191,15 @@ function pilihUkuran(btn){
  btn.classList.add("selected");
 }
 function addToBag(){
- if(poTutup){alert(isLimited?"LIMITED DROP CLOSED":"PO CLOSED");return;}
+ if(!poBuka()){alert("PO CLOSED");return;}
  if(!ukuranDipilih){alert("Pilih ukuran dulu ya");return;}
  let cart=[];try{cart=JSON.parse(localStorage.getItem("aerthorn_cart")||"[]");}catch(e){}
  cart=cart.filter(i=>i&&i.nama);
  let total=cart.filter(i=>i.nama===p.name).reduce((s,i)=>s+(i.qty||1),0);
  if(total>=kuotaPO){alert("Kuota PO tinggal "+kuotaPO);return;}
- let ada=cart.find(i=>i.nama===p.name&&i.ukuran===ukuranDipilih);
- if(ada){ada.qty=(ada.qty||1)+1}else{cart.push({nama:p.name,harga:mentah.harga,ukuran:ukuranDipilih,qty:1,img:p.img})}
+ let ada=cart.find(i=>i.nama===p.name&&i.ukuran===ukuranDipilih&&i.harga===hargaFinal());
+ if(ada){ada.qty=(ada.qty||1)+1}
+ else{cart.push({nama:p.name,harga:hargaFinal(),harga_asli:mentah.harga,diskon_persen:DISKON,promo:LABEL_PROMO,ukuran:ukuranDipilih,qty:1,img:p.img})}
  localStorage.setItem("aerthorn_cart",JSON.stringify(cart));
  if(typeof updateBag==="function")updateBag();
  alert(p.name+" ukuran "+ukuranDipilih+" masuk ke bag");
