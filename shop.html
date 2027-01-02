@@ -27,6 +27,8 @@ nav a:hover,nav a.active{color:#fff}
 .product-info small{color:#999;letter-spacing:2px}
 .product-info h3{margin:12px 0;font-size:17px;font-weight:normal;letter-spacing:1px;cursor:pointer}
 .price{color:#ccc;font-size:14px;filter:blur(6px)}
+.price s{color:#777;margin-right:6px}
+.promo{color:#f5c518;font-size:12px;font-weight:bold;margin-top:6px;line-height:1.5}
 .sensor{position:relative;overflow:hidden}
 .sensor img{filter:blur(16px);transform:scale(1.15)}
 .sensor::after{pointer-events:none;content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
@@ -101,6 +103,21 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 <script>
 let lang=localStorage.getItem('aerthorn_lang')||'id';
 let filterAktif='';
+/* ===== PENGATURAN PO, PROMO & SENSOR DARI ADMIN ===== */
+let SET=null,EARLY_TERPAKAI=0;
+function poBuka(){return !!(SET&&SET.po_open);}
+function diskonBerlaku(){
+  let kandidat=[];
+  if(SET&&SET.promo_aktif&&+SET.promo_persen>0)
+    kandidat.push({persen:+SET.promo_persen,label:(SET.promo_nama||"PROMO")+" -"+SET.promo_persen+"%"});
+  if(SET&&SET.early_aktif&&+SET.early_persen>0){
+    let sisa=Math.max(0,(+SET.early_jumlah||0)-EARLY_TERPAKAI);
+    if(sisa>0)kandidat.push({persen:+SET.early_persen,
+      label:"HARGA SPESIAL "+SET.early_jumlah+" PEMBELI PERTAMA -"+SET.early_persen+"% · sisa "+sisa+" slot"});
+  }
+  kandidat.sort((a,b)=>b.persen-a.persen);
+  return kandidat[0]||{persen:0,label:""};
+}
 const T={
  id:{home:'BERANDA',shop:'BELANJA',limited:'TERBATAS',contact:'KONTAK',small:'KOLEKSI',title:'BELANJA AERTHORN',sub:'Bukan untuk semua orang. Dibuat untuk yang terpilih.',cari:'CARI PRODUK...',sort:'URUTKAN',all:'SEMUA',men:'PRIA',jacket:'JAKET',pants:'CELANA',women:'WANITA',produk:'PRODUK',tidak:'Produk tidak ditemukan.',featured:'UNGGULAN',murah:'HARGA: RENDAH KE TINGGI',mahal:'HARGA: TINGGI KE RENDAH',nama:'NAMA: A KE Z',pilih:'PILIH UKURAN',reguler:'REGULER',closed:'PO DITUTUP',tag:'DIBANGUN UNTUK KEUNGGULAN',
      koleksi:{'MEN COLLECTION':'KOLEKSI PRIA','WOMEN COLLECTION':'KOLEKSI WANITA','ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL'}},
@@ -161,24 +178,26 @@ function render(){
 
   document.getElementById('jumlah-produk').textContent=daftar.length+' '+t.produk;
   document.getElementById('tidak-ada').style.display=daftar.length?'none':'block';
-  const dropTutup=new Date(DROP_TUTUP)<=new Date();
+  const tutup=!poBuka();
+  const d=diskonBerlaku();
   document.getElementById('productGrid').innerHTML=daftar.map(p=>{
     const limited=PRODUK_LIMITED.includes(p.slug);
-    const tutup=dropTutup;
     const desc=lang==='en'?(DESC_EN[p.deskripsi]||p.deskripsi):p.deskripsi;
+    const hargaAkhir=Math.round((+p.harga||0)*(100-d.persen)/100);
     return `<div class="product-card">
-      <div class="sensor"><img src="${esc(p.gambar)}" alt="${esc(p.nama)}" onclick="location.href='product.html?id=${esc(p.slug)}'"></div>
+      <div class="${poBuka()?'':'sensor'}"><img src="${esc(p.gambar)}" alt="${esc(p.nama)}" onclick="location.href='product.html?id=${esc(p.slug)}'"></div>
       <div class="product-info">
         <small>${esc(t.koleksi[p.koleksi]||p.koleksi)}</small>
         <div class="label">${limited?'LIMITED DROP · PRE-ORDER':t.reguler+' · PRE-ORDER'}</div>
         <h3 onclick="location.href='product.html?id=${esc(p.slug)}'">${esc(p.nama)}</h3>
-        <div class="price">${formatRupiah(p.harga)}</div>
+        <div class="price" style="filter:${poBuka()?'none':'blur(6px)'}">${d.persen>0?'<s>'+formatRupiah(p.harga)+'</s>'+formatRupiah(hargaAkhir):formatRupiah(p.harga)}</div>
+        ${poBuka()&&d.label?'<div class="promo">'+esc(d.label)+'</div>':''}
         <p class="desc">${esc(desc)}</p>
         <div class="size-label">${t.pilih}</div>
         <div class="sizes">${['S','M','L','XL','XXL'].map(u=>
           `<button class="size-btn" onclick="pilihUkuran(this)">${u}</button>`).join('')}
         </div>
-        <button class="buy-button" ${tutup?'disabled':''} onclick="addToBag(this,'${esc(p.nama)}',${+p.harga||0})">${tutup?t.closed:'ADD TO BAG'}</button>
+        <button class="buy-button" ${tutup?'disabled':''} onclick="addToBag(this,'${esc(p.nama)}',${hargaAkhir})">${tutup?t.closed:'ADD TO BAG'}</button>
       </div>
     </div>`;
   }).join('');
@@ -187,6 +206,15 @@ function render(){
 const q=new URLSearchParams(location.search).get('q');
 if(q)document.getElementById('cari').value=q;
 render();
+fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
+ method:'POST',
+ headers:{'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Content-Type':'application/json'},
+ body:'{}'
+}).then(r=>r.json()).then(d=>{
+ SET=(d&&d.toko)||{};
+ EARLY_TERPAKAI=(d&&+d.early_terpakai)||0;
+ render();
+}).catch(()=>{SET={po_open:false};render();});
 </script>
 </body>
 </html>
