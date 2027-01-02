@@ -102,16 +102,17 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 <script>
 const id=new URLSearchParams(location.search).get("id")||"men";
 const mentah=ambilProduk().find(x=>x.slug===id)||ambilProduk()[0];
-const p={cat:mentah.koleksi,name:mentah.nama,price:formatRupiah(mentah.harga),img:mentah.gambar,desc:mentah.deskripsi,po:mentah.po,stok:mentah.stok||0,stokUkuran:mentah.stokUkuran||{}};
+const p={cat:mentah.koleksi,name:mentah.nama,price:formatRupiah(mentah.harga),img:mentah.gambar,desc:mentah.deskripsi,po:false,stok:0,stokUkuran:mentah.stokUkuran||{}};
 const isCelana=/pants|celana/i.test(id+" "+p.name+" "+p.cat);
 const isLimited=!isCelana&&(typeof PRODUK_LIMITED!=="undefined")&&PRODUK_LIMITED.includes(id);
+if(isLimited){p.po=true;p.stok=(typeof KUOTA_PO!=="undefined")?KUOTA_PO:100;}
 document.title=p.name+" | AERTHORN";
 document.getElementById("p-img").src=p.img;
 document.getElementById("p-cat").textContent=p.cat;
 document.getElementById("p-name").textContent=p.name;
 document.getElementById("p-price").textContent=p.price;
 document.getElementById("p-desc").textContent=p.desc;
-document.getElementById("p-stok").innerHTML=p.po?"KUOTA PRE-ORDER<br>"+p.stok+" slot tersisa<br>Estimasi produksi 30 hari setelah PO tutup":"STOK<br>Pilih ukuran untuk lihat stoknya";
+document.getElementById("p-stok").innerHTML=p.po?"KUOTA PRE-ORDER<br>"+p.stok+" pcs untuk semua ukuran<br>Estimasi produksi 30 hari setelah PO tutup":"STOK<br>Pilih ukuran untuk lihat stoknya";
 const poEl=document.getElementById("p-po");
 if(isLimited){
  const tick=()=>{let s=Math.floor((new Date(DROP_TUTUP)-Date.now())/1000);
@@ -119,8 +120,7 @@ if(isLimited){
   let h=Math.floor(s/86400),j=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),d=s%60;
   poEl.innerHTML="LIMITED DROP · PRE-ORDER<br>"+h+" Hari : "+String(j).padStart(2,"0")+" Jam : "+String(m).padStart(2,"0")+" Menit : "+String(d).padStart(2,"0")+" Detik";};
  tick();setInterval(tick,1000);
-}else{poEl.textContent=p.po?"PRE-ORDER":"REGULAR COLLECTION";}
-if(p.po&&p.stok<=0){const b=document.getElementById("p-buy");b.disabled=true;b.textContent="KUOTA HABIS";}
+}else{poEl.textContent="REGULAR COLLECTION";}
 
 function tabel(judul,kolom,baris){
  return '<table><tr><th colspan="'+kolom.length+'" class="judul-tabel">'+judul+'</th></tr><tr class="kepala">'+kolom.map(k=>'<th>'+k+'</th>').join('')+'</tr>'+
@@ -158,26 +158,26 @@ function pilihUkuran(btn){
 }
 function addToBag(){
  if(!ukuranDipilih){alert("Pilih ukuran dulu ya");return;}
- let cart=JSON.parse(localStorage.getItem("aerthorn_cart")||"[]");
- let total=cart.filter(i=>i.nama===p.name&&(p.po||i.ukuran===ukuranDipilih)).reduce((s,i)=>s+i.qty,0);
+ let cart=[];try{cart=JSON.parse(localStorage.getItem("aerthorn_cart")||"[]");}catch(e){}
+ cart=cart.filter(i=>i&&i.nama);
+ let total=cart.filter(i=>i.nama===p.name&&(p.po||i.ukuran===ukuranDipilih)).reduce((s,i)=>s+(i.qty||1),0);
  const batas=p.po?p.stok:(p.stokUkuran[ukuranDipilih]||0);
  if(total>=batas){alert((p.po?"Kuota PO tinggal ":"Stok tinggal ")+batas);return;}
- cart=cart.filter(i=>i.nama);
  let ada=cart.find(i=>i.nama===p.name&&i.ukuran===ukuranDipilih);
- if(ada){ada.qty=(ada.qty||1)+1}else{cart.push({nama:p.name,harga:parseInt(String(p.price).replace(/\D/g,"")),ukuran:ukuranDipilih,qty:1,img:p.img})}
+ if(ada){ada.qty=(ada.qty||1)+1}else{cart.push({nama:p.name,harga:mentah.harga,ukuran:ukuranDipilih,qty:1,img:p.img})}
  localStorage.setItem("aerthorn_cart",JSON.stringify(cart));
  if(typeof updateBag==="function")updateBag();
  alert(p.name+" ukuran "+ukuranDipilih+" masuk ke bag");
 }
 function toggleWishlist(){
- let w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');
+ let w=[];try{w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');}catch(e){}
  if(w.find(i=>i.nama===p.name)){w=w.filter(i=>i.nama!==p.name);alert(p.name+' dihapus dari wishlist');}
- else{w.push({nama:p.name,harga:parseInt(String(p.price).replace(/\D/g,'')),img:p.img});alert(p.name+' masuk wishlist');}
+ else{w.push({nama:p.name,harga:mentah.harga,img:p.img});alert(p.name+' masuk wishlist');}
  localStorage.setItem('aerthorn_wishlist',JSON.stringify(w));
  gambarHati();
 }
 function gambarHati(){
- let w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');
+ let w=[];try{w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');}catch(e){}
  document.getElementById('btnHati').textContent=w.find(i=>i.nama===p.name)?'♥ Di Wishlist':'♡ Wishlist';
 }
 gambarHati();
