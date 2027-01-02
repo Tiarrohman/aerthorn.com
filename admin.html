@@ -14,6 +14,7 @@ input,select,textarea{width:100%;padding:8px;margin:4px 0;border-radius:6px;bord
 <button onclick="show('ringkasan')">Ringkasan</button>
 <button onclick="show('pesanan')">Pesanan</button>
 <button onclick="show('produk')">Produk</button>
+<button onclick="show('pengaturan')">Pengaturan PO & Promo</button>
 <button onclick="show('kode')">Kode Verifikasi</button>
 <div id="isi">Memuat...</div>
 <script>
@@ -52,6 +53,7 @@ async function show(tab){
     if(tab==='ringkasan')await viewRingkasan(el);
     if(tab==='pesanan')await viewPesanan(el);
     if(tab==='produk')await viewProduk(el);
+    if(tab==='pengaturan')await viewPengaturan(el);
     if(tab==='kode')await viewKode(el);
   }catch(e){el.innerHTML='<p style="color:#f66">'+esc(e.message)+'</p>';}
 }
@@ -157,6 +159,59 @@ async function hapusProduk(i){
   if(!confirm('Hapus '+PRODUK[i].nama+'?'))return;
   try{await rpc('admin_hapus_produk',{p_password:PW,p_id:String(PRODUK[i].id)});show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
+}
+/* ===== PENGATURAN PO & PROMO ===== */
+async function viewPengaturan(el){
+  const d=await rpc('ambil_pengaturan_toko',{})||{};
+  const t=d.toko||{};
+  el.innerHTML=`<h3>Pengaturan PO & Promo</h3>
+  <div class="card">
+    <label>Status PO</label>
+    <select id="setPo">
+      <option value="1" ${t.po_open?'selected':''}>PO OPEN (bisa beli)</option>
+      <option value="0" ${!t.po_open?'selected':''}>PO CLOSED (tidak bisa beli)</option>
+    </select>
+    <small>Pesanan masuk sejauh ini (tanpa batal): <b>${d.early_terpakai||0}</b></small>
+  </div>
+  <div class="card">
+    <label>Promo umum</label>
+    <select id="setPromoAktif">
+      <option value="1" ${t.promo_aktif?'selected':''}>Aktif</option>
+      <option value="0" ${!t.promo_aktif?'selected':''}>Nonaktif</option>
+    </select>
+    <label>Nama promo</label>
+    <input id="setPromoNama" value="${esc(t.promo_nama||'')}" placeholder="cth: Promo Launching">
+    <label>Diskon promo (%)</label>
+    <input id="setPromoPersen" type="number" min="0" max="90" value="${t.promo_persen||0}">
+  </div>
+  <div class="card">
+    <label>Harga spesial pembeli pertama</label>
+    <select id="setEarlyAktif">
+      <option value="1" ${t.early_aktif?'selected':''}>Aktif</option>
+      <option value="0" ${!t.early_aktif?'selected':''}>Nonaktif</option>
+    </select>
+    <label>Untuk berapa orang pertama</label>
+    <input id="setEarlyJumlah" type="number" min="1" value="${t.early_jumlah||10}">
+    <label>Diskon harga spesial (%)</label>
+    <input id="setEarlyPersen" type="number" min="0" max="90" value="${t.early_persen||0}">
+    <small>Kalau promo umum dan harga spesial sama-sama aktif, pembeli dapat diskon yang lebih besar, bukan dobel.</small>
+  </div>
+  <button onclick="simpanPengaturan()">Simpan Pengaturan</button>`;
+}
+async function simpanPengaturan(){
+  const nilai={
+    po_open:document.getElementById('setPo').value==='1',
+    promo_aktif:document.getElementById('setPromoAktif').value==='1',
+    promo_nama:document.getElementById('setPromoNama').value.trim(),
+    promo_persen:Math.min(90,Math.max(0,+document.getElementById('setPromoPersen').value||0)),
+    early_aktif:document.getElementById('setEarlyAktif').value==='1',
+    early_jumlah:Math.max(1,+document.getElementById('setEarlyJumlah').value||10),
+    early_persen:Math.min(90,Math.max(0,+document.getElementById('setEarlyPersen').value||0))
+  };
+  try{
+    await rpc('admin_simpan_pengaturan',{p_password:PW,p_nilai:nilai});
+    alert('Pengaturan tersimpan');show('pengaturan');
+  }catch(e){alert('GAGAL: '+e.message);}
 }
 /* ===== KODE VERIFIKASI ===== */
 async function viewKode(el){
