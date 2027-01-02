@@ -61,7 +61,7 @@ async function viewPesanan(el){
   ORDERS=await rpc('admin_lihat_pesanan',{p_password:PW})||[];
   el.innerHTML=ORDERS.map((o,i)=>`<div class="card">
     <b>#${o.id} ${esc(o.nama)}</b> <small>${esc(o.created_at||'')}</small><br>
-    {esc(fmtItems(o.items))}<br>
+    ${esc(fmtItems(o.items))}<br>
     Total: <b>${rp(o.total)}</b> (ongkir ${rp(o.ongkir)})<br>
     <small>${esc(o.alamat||'')} ${esc(o.kota||'')} ${esc(o.kode_pos||'')}<br>
     WA: ${esc(o.wa||o.telepon||'')} | Kurir: ${esc(o.kurir||'')} ${esc(o.layanan||'')}</small>
