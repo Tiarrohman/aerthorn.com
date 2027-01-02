@@ -161,6 +161,19 @@ async function hapusProduk(i){
   catch(e){alert('GAGAL: '+e.message);}
 }
 /* ===== PENGATURAN PO & PROMO ===== */
+function keInputLokal(iso){
+  if(!iso)return '';
+  const d=new Date(iso);if(isNaN(d))return '';
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+function setDurasi(hari){
+  const mulaiEl=document.getElementById('setPoMulai');
+  const mulai=mulaiEl.value?new Date(mulaiEl.value):new Date();
+  if(!mulaiEl.value)mulaiEl.value=keInputLokal(mulai.toISOString());
+  const selesai=new Date(mulai.getTime()+hari*24*60*60*1000);
+  document.getElementById('setPoSelesai').value=keInputLokal(selesai.toISOString());
+}
 async function viewPengaturan(el){
   const d=await rpc('ambil_pengaturan_toko',{})||{};
   const t=d.toko||{};
@@ -171,6 +184,15 @@ async function viewPengaturan(el){
       <option value="1" ${t.po_open?'selected':''}>PO OPEN (bisa beli)</option>
       <option value="0" ${!t.po_open?'selected':''}>PO CLOSED (tidak bisa beli)</option>
     </select>
+    <label>Jadwal PO dibuka (kosongkan = langsung)</label>
+    <input id="setPoMulai" type="datetime-local" value="${keInputLokal(t.po_mulai)}">
+    <label>Jadwal PO ditutup otomatis (kosongkan = manual)</label>
+    <input id="setPoSelesai" type="datetime-local" value="${keInputLokal(t.po_selesai)}">
+    <button onclick="setDurasi(3)">3 hari</button>
+    <button onclick="setDurasi(7)">7 hari</button>
+    <button onclick="setDurasi(14)">14 hari</button>
+    <button onclick="document.getElementById('setPoMulai').value='';document.getElementById('setPoSelesai').value=''">Hapus jadwal</button><br>
+    <small>PO OPEN + jadwal terisi = sebelum jam buka masih tertutup, lewat jam tutup otomatis tertutup dan sensor balik. Jam mengikuti HP kamu (WIB).</small><br>
     <small>Pesanan masuk sejauh ini (tanpa batal): <b>${d.early_terpakai||0}</b></small>
   </div>
   <div class="card">
@@ -199,8 +221,14 @@ async function viewPengaturan(el){
   <button onclick="simpanPengaturan()">Simpan Pengaturan</button>`;
 }
 async function simpanPengaturan(){
+  const mulai=document.getElementById('setPoMulai').value;
+  const selesai=document.getElementById('setPoSelesai').value;
+  if(mulai&&selesai&&new Date(selesai)<=new Date(mulai))
+    return alert('Jam tutup harus setelah jam buka');
   const nilai={
     po_open:document.getElementById('setPo').value==='1',
+    po_mulai:mulai?new Date(mulai).toISOString():'',
+    po_selesai:selesai?new Date(selesai).toISOString():'',
     promo_aktif:document.getElementById('setPromoAktif').value==='1',
     promo_nama:document.getElementById('setPromoNama').value.trim(),
     promo_persen:Math.min(90,Math.max(0,+document.getElementById('setPromoPersen').value||0)),
