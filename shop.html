@@ -5,123 +5,261 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHOP | AERTHORN</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#080808; color:#fff; font-family:Arial,sans-serif; }
-a { color:inherit; text-decoration:none; }
-header { background:#080808; border-bottom:1px solid #292929; padding:22px 7%; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-.logo { font-size:25px; letter-spacing:8px; }
-nav { display:flex; gap:30px; }
-nav a { font-size:11px; letter-spacing:2px; color:#ccc; }
-nav a:hover, nav a.active { color:#fff; }
-.cart { border:1px solid #555; padding:10px 16px; font-size:12px; }
-.shop-head { text-align:center; padding:70px 20px 10px; }
-.shop-head small { color:#999; letter-spacing:4px; }
-.shop-head h1 { font-family:Georgia,serif; font-weight:normal; letter-spacing:5px; font-size:38px; margin:18px 0; }
-.shop-head p { color:#999; font-size:13px; line-height:1.8; }
-.products { padding:45px 7% 100px; }
-.product-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:25px; }
-.product-card { background:#111; padding-bottom:22px; }
-.product-card img { width:100%; height:390px; object-fit:cover; display:block; background:#222; }
-.product-info { padding:20px; }
-.product-info small { color:#999; letter-spacing:2px; }
-.product-info h3 { margin:12px 0; font-size:17px; font-weight:normal; letter-spacing:1px; }
-.price { color:#ccc; font-size:14px; }
-/* SENSOR SEBELUM PO - hapus blok ini pas open PO */
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{background:#080808;border-bottom:1px solid #292929;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.logo{font-size:25px;letter-spacing:8px}
+nav{display:flex;gap:30px}
+nav a{font-size:11px;letter-spacing:2px;color:#ccc}
+nav a:hover,nav a.active{color:#fff}
+.cart{border:1px solid #555;padding:10px 16px;font-size:12px}
+.lang{background:#111;color:#fff;padding:6px 10px;border:1px solid #444;font-size:13px;letter-spacing:1px;cursor:pointer}
+.shop-head{text-align:center;padding:70px 20px 10px}
+.shop-head small{color:#999;letter-spacing:4px}
+.shop-head h1{font-family:Georgia,serif;font-weight:normal;letter-spacing:5px;font-size:38px;margin:18px 0}
+.shop-head p{color:#999;font-size:13px;line-height:1.8}
+#po-status{font-size:16px;font-weight:800;letter-spacing:2px;margin-top:20px}
+#po-countdown{font-size:30px;font-weight:800;letter-spacing:3px;margin-top:4px;font-variant-numeric:tabular-nums}
+.products{padding:45px 7% 100px}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.product-card{background:#111;padding-bottom:22px}
+.product-card img{width:100%;height:390px;object-fit:cover;display:block;background:#222;cursor:pointer}
+.product-info{padding:20px}
+.product-info small{color:#999;letter-spacing:2px}
+.product-info h3{margin:12px 0;font-size:17px;font-weight:normal;letter-spacing:1px;cursor:pointer}
+.price{color:#ccc;font-size:14px;filter:blur(6px)}
+.price s{color:#777;margin-right:6px}
+.promo{color:#f5c518;font-size:12px;font-weight:bold;margin-top:6px;line-height:1.5}
 .sensor{position:relative;overflow:hidden}
 .sensor img{filter:blur(16px);transform:scale(1.15)}
 .sensor::after{pointer-events:none;content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
-.price{filter:blur(6px)}
-.desc { color:#888; font-size:12px; line-height:1.7; margin-top:10px; }
-.size-label { color:#999; font-size:10px; letter-spacing:2px; margin:18px 0 8px; }
-.sizes { display:flex; gap:8px; }
-.size-btn { background:transparent; color:#ccc; border:1px solid #444; padding:8px 0; flex:1; font-size:11px; cursor:pointer; }
-.size-btn:hover { border-color:#fff; color:#fff; }
-.size-btn.selected { background:#fff; color:#000; border-color:#fff; }
-.buy-button { display:block; width:100%; margin-top:18px; padding:13px; text-align:center; background:transparent; color:#fff; border:1px solid #666; font-size:11px; letter-spacing:2px; cursor:pointer; }
-.buy-button:hover { background:#fff; color:#000; }
-footer { padding:50px 7% 25px; text-align:center; border-top:1px solid #292929; }
-.footer-logo { font-size:22px; letter-spacing:8px; margin-bottom:15px; }
-footer p { color:#888; font-size:12px; line-height:2; }
+.desc{color:#888;font-size:12px;line-height:1.7;margin-top:10px}
+.label{font-size:11px;font-weight:800;letter-spacing:1px;margin:6px 0}
+.size-label{color:#999;font-size:10px;letter-spacing:2px;margin:18px 0 8px}
+.sizes{display:flex;gap:8px}
+.size-btn{background:transparent;color:#ccc;border:1px solid #444;padding:8px 10px;font-size:11px;cursor:pointer}
+.sizes .size-btn{flex:1;padding:8px 0}
+.size-btn:hover{border-color:#fff;color:#fff}
+.size-btn.selected{background:#fff;color:#000;border-color:#fff}
+.size-btn:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.filter-btn.aktif{background:#e8e8e8;color:#000}
+.buy-button{display:block;width:100%;margin-top:18px;padding:13px;text-align:center;background:transparent;color:#fff;border:1px solid #666;font-size:11px;letter-spacing:2px;cursor:pointer}
+.buy-button:hover:not(:disabled){background:#fff;color:#000}
+.buy-button:disabled{opacity:.5;cursor:not-allowed}
+footer{padding:50px 7% 25px;text-align:center;border-top:1px solid #292929}
+.footer-logo{font-size:22px;letter-spacing:8px;margin-bottom:15px}
+footer p{color:#888;font-size:12px;line-height:2}
 @media(max-width:768px){
-  header { padding:18px 5%; flex-wrap:wrap; gap:15px; }
-  nav { order:3; width:100%; justify-content:center; gap:15px; flex-wrap:wrap; }
-  .logo { font-size:19px; }
-  .product-grid { grid-template-columns:repeat(2,1fr); gap:12px; }
-  .product-card img { height:230px; }
-  .product-info { padding:12px; }
+header{padding:18px 5%;flex-wrap:wrap;gap:15px}
+nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:19px}
+.product-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.product-card img{height:230px}
+.product-info{padding:12px}
 }
-@media(max-width:380px){ .product-grid { grid-template-columns:1fr; } }
+@media(max-width:380px){.product-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">AERTHORN</div>
-  <nav>
-    <a href="index.html">HOME</a>
-    <a href="shop.html" class="active">SHOP</a>
-    <a href="index.html#limited">LIMITED</a>
-    <a href="index.html#footer">CONTACT</a>
-  </nav>
-<a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a></header>
+<div class="logo">AERTHORN</div>
+<nav>
+<a href="index.html" id="nav-home">HOME</a>
+<a href="shop.html" class="active" id="nav-shop">SHOP</a>
+<a href="index.html#limited" id="nav-limited">LIMITED</a>
+<a href="index.html#footer" id="nav-contact">CONTACT</a>
+</nav>
+<button class="lang" id="langBtn" onclick="gantiBahasa()">ID</button>
+<a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a>
+</header>
 
 <section class="shop-head">
-  <small>THE COLLECTION</small>
-  <h1>SHOP AERTHORN</h1>
-  <p>Not for everyone. Made for the few.</p>
+<small id="head-small">THE COLLECTION</small>
+<h1 id="head-title">SHOP AERTHORN</h1>
+<p id="head-sub">Not for everyone. Made for the few.</p>
+<div id="po-status"></div>
+<div id="po-countdown"></div>
 </section>
 
 <section class="products">
-    <div style="max-width:500px;margin:0 auto 35px;padding:0 20px">
-<input type="text" placeholder="SEARCH PRODUCT..." oninput="cariProduk(this.value)" style="width:100%;background:#111;border:1px solid #444;color:#fff;padding:14px 18px;font-size:12px;letter-spacing:2px;outline:none">
-<div style="text-align:center;margin:16px 0"><button class="size-btn filter-btn" onclick="filterKategori(this,'')">ALL</button> <button class="size-btn filter-btn" onclick="filterKategori(this,' men')">MEN</button> <button class="size-btn filter-btn" onclick="filterKategori(this,'jacket')">JACKET</button> <button class="size-btn filter-btn" onclick="filterKategori(this,'pants')">PANTS</button> <button class="size-btn filter-btn" onclick="filterKategori(this,'women')">WOMEN</button></div><p id="jumlah-produk" style="text-align:center;letter-spacing:3px;font-size:11px;color:#999;margin:0 0 20px">3 PRODUCTS</p><p id="tidak-ada" style="display:none;text-align:center;color:#888;margin-top:25px;font-size:13px">Produk tidak ditemukan.</p><div style="text-align:center;margin:14px 0"><span style="font-size:11px;letter-spacing:2px;margin-right:10px">SORT BY</span><select onchange="urutProduk(this.value)" style="background:#000;color:#fff;border:1px solid #555;padding:8px 12px;letter-spacing:2px;font-size:11px"><option value="featured">FEATURED</option><option value="murah">PRICE: LOW TO HIGH</option><option value="mahal">PRICE: HIGH TO LOW</option><option value="nama">NAME: A TO Z</option></select></div>
+<div style="max-width:500px;margin:0 auto 35px;padding:0 20px">
+<input id="cari" type="text" placeholder="SEARCH PRODUCT..." oninput="render()" style="width:100%;background:#111;border:1px solid #444;color:#fff;padding:14px 18px;font-size:12px;letter-spacing:2px;outline:none">
+<div style="text-align:center;margin:16px 0" id="filterBox"></div>
+<p id="jumlah-produk" style="text-align:center;letter-spacing:3px;font-size:11px;color:#999;margin:0 0 20px"></p>
+<p id="tidak-ada" style="display:none;text-align:center;color:#888;margin-top:25px;font-size:13px"></p>
+<div style="text-align:center;margin:14px 0">
+<span id="sort-label" style="font-size:11px;letter-spacing:2px;margin-right:10px">SORT BY</span>
+<select id="urut" onchange="render()" style="background:#000;color:#fff;border:1px solid #555;padding:8px 12px;letter-spacing:2px;font-size:11px"></select>
 </div>
-<div class="product-grid" id="productGrid">
-
-  </div>
+</div>
+<div class="product-grid" id="productGrid"></div>
 </section>
 
 <footer>
-  <div class="footer-logo">AERTHORN</div>
-  <p>BUILT FOR EXCELLENCE</p>
-  <p>© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
+<div class="footer-logo">AERTHORN</div>
+<p id="foot-tag">BUILT FOR EXCELLENCE</p>
+<p>© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
 </footer>
 
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-  const grid = document.getElementById('productGrid');
-  grid.innerHTML = ambilProduk().map(p => `
-    <div class="product-card">
-<div class="sensor"><img src="${p.gambar}" alt="${p.nama}"></div>      <div class="product-info">
-        <small>${p.koleksi}</small>
-        <div style="font-size:11px;font-weight:800;letter-spacing:1px;margin:6px 0">${PRODUK_LIMITED.includes(p.slug)?'LIMITED DROP · PRE-ORDER':'PRE-ORDER'}</div>
-        <h3>${p.nama}</h3>
-        <div class="price">${formatRupiah(p.harga)}</div>
-        <p class="desc">${p.deskripsi}</p>
-        <div class="size-label">PILIH UKURAN</div>
-        <div class="sizes">
-          <button class="size-btn" onclick="pilihUkuran(this)">S</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">M</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">L</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">XL</button>
-        </div>
-       <button class="buy-button" ${(p.stok<=0||(PRODUK_LIMITED.includes(p.slug)&&Date.now()>new Date(DROP_TUTUP)))?'disabled':''} onclick="addToBag(this,'${p.nama}',${p.harga})">${p.stok<=0?'KUOTA HABIS':(PRODUK_LIMITED.includes(p.slug)&&Date.now()>new Date(DROP_TUTUP)?'DROP CLOSED':'ADD TO BAG')}</button>
-      </div>
-    </div>
-  `).join('');
-</script>
-<script>
-[...document.getElementById('productGrid').children].forEach((k,i)=>k.dataset.urutan=i);function urutProduk(arah){if(!arah)return;let grid=document.getElementById('productGrid');let kartu=[...grid.children];let harga=k=>{let m=k.textContent.match(/Rp\s*([\d.]+)/);return m?parseInt(m[1].replace(/\./g,'')):0};if(arah==='featured'){kartu.sort((a,b)=>a.dataset.urutan-b.dataset.urutan);}else if(arah==='nama'){kartu.sort((a,b)=>a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent));}else kartu.sort((a,b)=>arah==='murah'?harga(a)-harga(b):harga(b)-harga(a));kartu.forEach(k=>grid.appendChild(k));}function filterKategori(btn,kata){document.querySelector('.products input').value='';document.querySelectorAll('.filter-btn').forEach(b=>{b.style.background='transparent';b.style.color='#fff'});btn.style.background='#E8E8E8';btn.style.color='#000';cariProduk(kata);}function cariProduk(kata){
-  kata=kata.toLowerCase();
-  let ketemu=0;
-  document.querySelectorAll('.product-card').forEach(function(card){
-    let cocok=card.textContent.toLowerCase().includes(kata);
-    card.style.display=cocok?'':'none';
-    if(cocok)ketemu++;
-  });
-  document.getElementById('tidak-ada').style.display=ketemu===0?'block':'none';document.getElementById('jumlah-produk').textContent=ketemu+(ketemu===1?' PRODUCT':' PRODUCTS');
+let lang=localStorage.getItem('aerthorn_lang')||'id';
+let filterAktif='';
+/* ===== PENGATURAN PO, JADWAL, COUNTDOWN, PROMO & SENSOR ===== */
+let SET=null,EARLY_TERPAKAI=0,statusTerakhir=null;
+function poBuka(){
+  if(!SET||!SET.po_open)return false;
+  const sekarang=Date.now();
+  if(SET.po_mulai&&sekarang<new Date(SET.po_mulai).getTime())return false;
+  if(SET.po_selesai&&sekarang>=new Date(SET.po_selesai).getTime())return false;
+  return true;
 }
-let q=new URLSearchParams(location.search).get('q');if(q){q=q.toLowerCase().replace('jaket','jacket').replace('celana','pants');document.querySelector(' .products input').value=q;cariProduk(q);}
+function sisaWaktu(iso){
+  let ms=new Date(iso).getTime()-Date.now();
+  if(ms<0)ms=0;
+  const d=Math.floor(ms/86400000);
+  const j=Math.floor(ms%86400000/3600000);
+  const m=Math.floor(ms%3600000/60000);
+  const s=Math.floor(ms%60000/1000);
+  const p2=n=>String(n).padStart(2,"0");
+  return (d>0?d+(lang==='id'?" hari ":" days "):"")+p2(j)+":"+p2(m)+":"+p2(s);
+}
+function updateCountdown(){
+  const fmt=iso=>new Date(iso).toLocaleString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  let status='',teks='';
+  if(SET){
+    if(!SET.po_open)status=lang==='id'?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
+    else if(SET.po_mulai&&Date.now()<new Date(SET.po_mulai).getTime()){
+      status=(lang==='id'?'PO DIBUKA ':'PO OPENS ')+fmt(SET.po_mulai);
+      teks=sisaWaktu(SET.po_mulai);
+    }
+    else if(poBuka()&&SET.po_selesai){
+      status=(lang==='id'?'PO DITUTUP ':'PO CLOSES ')+fmt(SET.po_selesai);
+      teks=sisaWaktu(SET.po_selesai);
+    }
+    else if(poBuka())status=lang==='id'?'PRE-ORDER DIBUKA':'PRE-ORDER OPEN';
+    else status=lang==='id'?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
+  }
+  document.getElementById('po-status').textContent=status;
+  document.getElementById('po-countdown').textContent=teks;
+  const statusSekarang=poBuka();
+  const berubah=statusTerakhir!==null&&statusTerakhir!==statusSekarang;
+  statusTerakhir=statusSekarang;
+  if(berubah)render();
+}
+function diskonBerlaku(){
+  let kandidat=[];
+  if(SET&&SET.promo_aktif&&+SET.promo_persen>0)
+    kandidat.push({persen:+SET.promo_persen,label:(SET.promo_nama||"PROMO")+" -"+SET.promo_persen+"%"});
+  if(SET&&SET.early_aktif&&+SET.early_persen>0){
+    let sisa=Math.max(0,(+SET.early_jumlah||0)-EARLY_TERPAKAI);
+    if(sisa>0)kandidat.push({persen:+SET.early_persen,
+      label:"HARGA SPESIAL "+SET.early_jumlah+" PEMBELI PERTAMA -"+SET.early_persen+"% · sisa "+sisa+" slot"});
+  }
+  kandidat.sort((a,b)=>b.persen-a.persen);
+  return kandidat[0]||{persen:0,label:""};
+}
+const T={
+ id:{home:'BERANDA',shop:'BELANJA',limited:'TERBATAS',contact:'KONTAK',small:'KOLEKSI',title:'BELANJA AERTHORN',sub:'Bukan untuk semua orang. Dibuat untuk yang terpilih.',cari:'CARI PRODUK...',sort:'URUTKAN',all:'SEMUA',men:'PRIA',jacket:'JAKET',pants:'CELANA',women:'WANITA',produk:'PRODUK',tidak:'Produk tidak ditemukan.',featured:'UNGGULAN',murah:'HARGA: RENDAH KE TINGGI',mahal:'HARGA: TINGGI KE RENDAH',nama:'NAMA: A KE Z',pilih:'PILIH UKURAN',reguler:'REGULER',closed:'PO DITUTUP',tag:'DIBANGUN UNTUK KEUNGGULAN',
+     koleksi:{'MEN COLLECTION':'KOLEKSI PRIA','WOMEN COLLECTION':'KOLEKSI WANITA','ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL'}},
+ en:{home:'HOME',shop:'SHOP',limited:'LIMITED',contact:'CONTACT',small:'THE COLLECTION',title:'SHOP AERTHORN',sub:'Not for everyone. Made for the few.',cari:'SEARCH PRODUCT...',sort:'SORT BY',all:'ALL',men:'MEN',jacket:'JACKET',pants:'PANTS',women:'WOMEN',produk:'PRODUCTS',tidak:'Product not found.',featured:'FEATURED',murah:'PRICE: LOW TO HIGH',mahal:'PRICE: HIGH TO LOW',nama:'NAME: A TO Z',pilih:'CHOOSE SIZE',reguler:'REGULAR',closed:'PO CLOSED',tag:'BUILT FOR EXCELLENCE',koleksi:{}}
+};
+const DESC_EN={
+ 'Shell jacket tahan angin dan hujan untuk pendakian.':'Windproof and rainproof shell jacket for hiking.',
+ 'Shell jacket ringan dengan potongan khusus perempuan.':'Lightweight shell jacket with a women-specific cut.',
+ 'Celana outdoor ringan, bebas bergerak di segala medan.':'Lightweight outdoor pants, free to move on any terrain.'
+};
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function gantiBahasa(){
+  lang=lang==='id'?'en':'id';
+  localStorage.setItem('aerthorn_lang',lang);
+  render();
+}
+function setFilter(kata){
+  filterAktif=kata;
+  document.getElementById('cari').value='';
+  render();
+}
+function kunciCari(p){
+  const limited=PRODUK_LIMITED.includes(p.slug);
+  return [p.nama,p.koleksi,p.slug,limited?'jacket jaket limited':'pants celana reguler'].join(' ').toLowerCase();
+}
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.getElementById('langBtn').textContent=lang==='id'?'EN':'ID';
+  document.getElementById('nav-home').textContent=t.home;
+  document.getElementById('nav-shop').textContent=t.shop;
+  document.getElementById('nav-limited').textContent=t.limited;
+  document.getElementById('nav-contact').textContent=t.contact;
+  document.getElementById('head-small').textContent=t.small;
+  document.getElementById('head-title').textContent=t.title;
+  document.getElementById('head-sub').textContent=t.sub;
+  document.getElementById('cari').placeholder=t.cari;
+  document.getElementById('sort-label').textContent=t.sort;
+  document.getElementById('tidak-ada').textContent=t.tidak;
+  document.getElementById('foot-tag').textContent=t.tag;
+  const filters=[['',t.all],['men collection',t.men],['jacket',t.jacket],['pants',t.pants],['women',t.women]];
+  document.getElementById('filterBox').innerHTML=filters.map(([k,label])=>
+    `<button class="size-btn filter-btn ${filterAktif===k?'aktif':''}" onclick="setFilter('${k}')">${label}</button>`).join(' ');
+  const urut=document.getElementById('urut');
+  const nilaiUrut=urut.value||'featured';
+  urut.innerHTML=[['featured',t.featured],['murah',t.murah],['mahal',t.mahal],['nama',t.nama]]
+    .map(([v,label])=>`<option value="${v}">${label}</option>`).join('');
+  urut.value=nilaiUrut;
+
+  const kata=(document.getElementById('cari').value||'').toLowerCase().trim()
+    .replace('jaket','jacket').replace('celana','pants');
+  let daftar=ambilProduk().map((p,i)=>({...p,_i:i}))
+    .filter(p=>(!filterAktif||kunciCari(p).includes(filterAktif))&&(!kata||kunciCari(p).includes(kata)));
+  if(nilaiUrut==='murah')daftar.sort((a,b)=>a.harga-b.harga);
+  if(nilaiUrut==='mahal')daftar.sort((a,b)=>b.harga-a.harga);
+  if(nilaiUrut==='nama')daftar.sort((a,b)=>a.nama.localeCompare(b.nama));
+  if(nilaiUrut==='featured')daftar.sort((a,b)=>a._i-b._i);
+
+  document.getElementById('jumlah-produk').textContent=daftar.length+' '+t.produk;
+  document.getElementById('tidak-ada').style.display=daftar.length?'none':'block';
+  const tutup=!poBuka();
+  const d=diskonBerlaku();
+  document.getElementById('productGrid').innerHTML=daftar.map(p=>{
+    const limited=PRODUK_LIMITED.includes(p.slug);
+    const desc=lang==='en'?(DESC_EN[p.deskripsi]||p.deskripsi):p.deskripsi;
+    const hargaAkhir=Math.round((+p.harga||0)*(100-d.persen)/100);
+    return `<div class="product-card">
+      <div class="${poBuka()?'':'sensor'}"><img src="${esc(p.gambar)}" alt="${esc(p.nama)}" onclick="location.href='product.html?id=${esc(p.slug)}'"></div>
+      <div class="product-info">
+        <small>${esc(t.koleksi[p.koleksi]||p.koleksi)}</small>
+        <div class="label">${limited?'LIMITED DROP · PRE-ORDER':t.reguler+' · PRE-ORDER'}</div>
+        <h3 onclick="location.href='product.html?id=${esc(p.slug)}'">${esc(p.nama)}</h3>
+        <div class="price" style="filter:${poBuka()?'none':'blur(6px)'}">${d.persen>0?'<s>'+formatRupiah(p.harga)+'</s>'+formatRupiah(hargaAkhir):formatRupiah(p.harga)}</div>
+        ${poBuka()&&d.label?'<div class="promo">'+esc(d.label)+'</div>':''}
+        <p class="desc">${esc(desc)}</p>
+        <div class="size-label">${t.pilih}</div>
+        <div class="sizes">${['S','M','L','XL','XXL'].map(u=>
+          `<button class="size-btn" onclick="pilihUkuran(this)">${u}</button>`).join('')}
+        </div>
+        <button class="buy-button" ${tutup?'disabled':''} onclick="addToBag(this,'${esc(p.nama)}',${hargaAkhir})">${tutup?t.closed:'ADD TO BAG'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateBag();
+  updateCountdown();
+}
+const q=new URLSearchParams(location.search).get('q');
+if(q)document.getElementById('cari').value=q;
+render();
+fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
+ method:'POST',
+ headers:{'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Content-Type':'application/json'},
+ body:'{}'
+}).then(r=>r.json()).then(d=>{
+ SET=(d&&d.toko)||{};
+ EARLY_TERPAKAI=(d&&+d.early_terpakai)||0;
+ render();
+ setInterval(updateCountdown,1000);
+}).catch(()=>{SET={po_open:false};render();});
 </script>
 </body>
 </html>

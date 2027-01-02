@@ -3,232 +3,255 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SHOP | AERTHORN</title>
+<title>PRODUK | AERTHORN</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#080808; color:#fff; font-family:Arial,sans-serif; }
-a { color:inherit; text-decoration:none; }
-header { background:#080808; border-bottom:1px solid #292929; padding:22px 7%; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-.logo { font-size:25px; letter-spacing:8px; }
-nav { display:flex; gap:30px; }
-nav a { font-size:11px; letter-spacing:2px; color:#ccc; }
-nav a:hover, nav a.active { color:#fff; }
-.cart { border:1px solid #555; padding:10px 16px; font-size:12px; }
-.shop-head { text-align:center; padding:70px 20px 10px; }
-.small { color:#999; letter-spacing:4px; }
-.shop-head h1 { font-family:Georgia,serif; font-weight:normal; letter-spacing:5px; font-size:38px; margin:18px 0; }
-.shop-head p { color:#999; font-size:13px; line-height:1.8; }
-.products {max-width:560px; margin:0 auto; padding:45px 7% 100px; }
-.product-grid { display:grid; grid-template-columns:repeat(1,1fr); gap:25px; }
-.product-card { background:#111; padding-bottom:22px; }
-.product-card img { width:100%; height:390px; object-fit:cover; display:block; background:#222; }
-.product-info { padding:20px; }
-.product-info small { color:#999; letter-spacing:2px; }
-.product-info h3 { margin:12px 0; font-size:17px; font-weight:normal; letter-spacing:1px; }
-.price { color:#ccc; font-size:14px; }
-.desc { color:#888; font-size:12px; line-height:1.7; margin-top:10px; }
-.size-label { color:#999; font-size:10px; letter-spacing:2px; margin:18px 0 8px; }
-.sizes { display:flex; gap:8px; }
-.size-btn { background:transparent; color:#ccc; border:1px solid #444; padding:8px 0; flex:1; font-size:11px; cursor:pointer; }
-.size-btn:hover { border-color:#fff; color:#fff; }
-.size-btn.selected { background:#fff; color:#000; border-color:#fff; }
-
-
-.buy-button{display:block;width:100%;padding:14px;background:#000;color:#fff;border:1px solid #000;font-size:11px;letter-spacing:2px;cursor:pointer;margin-top:16px}
-.buy-button:hover { background:#fff; color:#000; }
-footer { padding:50px 7% 25px; text-align:center; border-top:1px solid #292929; }
-.footer-logo { font-size:22px; letter-spacing:8px; margin-bottom:15px; }
-footer p { color:#888; font-size:12px; line-height:2; }
-@media(max-width:768px){
-  header { padding:18px 5%; flex-wrap:wrap; gap:15px; }
-  nav { order:3; width:100%; justify-content:center; gap:15px; flex-wrap:wrap; }
-  .logo { font-size:19px; }
-  .product-grid { grid-template-columns:repeat(2,1fr); gap:12px; }
-  .product-card img { height:230px; }
-  .product-info { padding:12px; }
-}
-@media(max-width:380px){ .product-grid { grid-template-columns:1fr; } }
-.size-btn.selected{background:#000!important;color:#fff!important;border-color:#000!important}
-/* SENSOR SEBELUM PO - hapus blok ini pas open PO */
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{background:#080808;border-bottom:1px solid #292929;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.logo{font-size:25px;letter-spacing:8px}
+nav{display:flex;gap:30px}
+nav a{font-size:11px;letter-spacing:2px;color:#ccc}
+nav a:hover,nav a.active{color:#fff}
+.cart{border:1px solid #555;padding:10px 16px;font-size:12px}
+.products{max-width:560px;margin:0 auto;padding:45px 7% 100px}
+.product-card{background:#111;padding-bottom:22px}
+.product-card img{width:100%;height:390px;object-fit:cover;display:block;background:#222}
+.product-info{padding:20px}
+.product-info small{color:#999;letter-spacing:2px}
+.product-info h3{margin:12px 0;font-size:17px;font-weight:normal;letter-spacing:1px}
+.price{color:#ccc;font-size:14px}
+.price s{color:#777;margin-right:8px}
+.promo{color:#f5c518;font-size:13px;font-weight:bold;margin-top:8px;line-height:1.6}
+.desc{color:#888;font-size:12px;line-height:1.7;margin-top:10px}
+.size-label{color:#999;font-size:10px;letter-spacing:2px;margin:18px 0 8px}
+.sizes{display:flex;gap:8px}
+.size-btn{background:transparent;color:#ccc;border:1px solid #444;padding:8px 0;flex:1;font-size:11px;cursor:pointer}
+.size-btn:hover{border-color:#fff;color:#fff}
+.size-btn.selected{background:#fff;color:#000;border-color:#fff}
+.size-btn:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.buy-button{display:block;width:100%;padding:14px;background:#000;color:#fff;border:1px solid #fff;font-size:11px;letter-spacing:2px;cursor:pointer;margin-top:16px}
+.buy-button:hover:not(:disabled){background:#fff;color:#000}
+.buy-button:disabled{opacity:.5;cursor:not-allowed}
+.wish{display:block;width:100%;padding:14px;margin-top:10px;background:transparent;color:#fff;border:1px solid #444;cursor:pointer;font-weight:bold}
+footer{padding:50px 7% 25px;text-align:center;border-top:1px solid #292929}
+.footer-logo{font-size:22px;letter-spacing:8px;margin-bottom:15px}
+footer p{color:#888;font-size:12px;line-height:2}
+table{width:100%;border-collapse:collapse;margin-bottom:20px;text-align:center;font-size:13px}
+th,td{border:1px solid #444;padding:8px}
+.judul-tabel{background:#000;color:#fff;padding:10px;letter-spacing:1px}
+.kepala{background:#eee;color:#000}
+.kotak{border:1px solid #444;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.kotak .kepala-kotak{background:#000;color:#fff;text-align:center;padding:10px}
+.kotak ul{margin:0;padding:14px 14px 14px 34px;line-height:1.7;font-size:14px}
 .sensor{position:relative;overflow:hidden}
 .sensor img{filter:blur(16px);transform:scale(1.15)}
 .sensor::after{pointer-events:none;content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
 #p-price{filter:blur(6px)}
+#p-countdown{font-size:26px;font-weight:800;letter-spacing:3px;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+@media(max-width:768px){
+header{padding:18px 5%;flex-wrap:wrap;gap:15px}
+nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:19px}
+.product-card img{height:300px}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">AERTHORN</div>
-  <nav>
-    <a href="index.html">HOME</a>
-    <a href="shop.html" class="active">SHOP</a>
-    <a href="index.html#limited">LIMITED</a>
-    <a href="index.html#footer">CONTACT</a>
-  </nav>
-<a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a></header>
-
-
+<div class="logo">AERTHORN</div>
+<nav>
+<a href="index.html">HOME</a>
+<a href="shop.html" class="active">SHOP</a>
+<a href="index.html#limited">LIMITED</a>
+<a href="index.html#footer">CONTACT</a>
+</nav>
+<a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a>
+</header>
 
 <section class="products">
-    
-  <div class="product-grid">
-
-    <div class="product-card">
-        
-<div class="sensor"><img id="p-img" src="jaket-wanita.jpeg" alt=""></div>      <div class ="product-info">
-        <small id="p-cat">MEN COLLECTION</small>
-        <h3 id="p-name">ANTLER SHELL MEN</h3>
-        <div class="price" id="p-price">Rp 1.199.000</div>
-        <p class="desc" id="p-desc">Shell jacket untuk cuaca ekstrem. Logo rusa AERTHORN di dada.</p>
-        <div class="size-label">PILIH UKURAN</div>
-        <div class="sizes">
-          <button class="size-btn" onclick="pilihUkuran(this)">S</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">M</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">L</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">XL</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">XXL</button>
-        </div>
+<div class="product-card">
+<div class="sensor" id="p-foto"><img id="p-img" src="" alt=""></div>
+<div class="product-info">
+<small id="p-cat"></small>
+<h3 id="p-name"></h3>
+<div class="price" id="p-price"></div>
+<div class="promo" id="p-promo"></div>
+<p class="desc" id="p-desc"></p>
+<div class="size-label">PILIH UKURAN</div>
+<div class="sizes">
+<button class="size-btn" onclick="pilihUkuran(this)">S</button>
+<button class="size-btn" onclick="pilihUkuran(this)">M</button>
+<button class="size-btn" onclick="pilihUkuran(this)">L</button>
+<button class="size-btn" onclick="pilihUkuran(this)">XL</button>
+<button class="size-btn" onclick="pilihUkuran(this)">XXL</button>
+</div>
 <div id="p-stok" style="margin:12px 0;font-size:14px;line-height:1.7"></div>
-<div id="p-po" style="margin:12px 0;font-weight:700;letter-spacing:1px"></div>
-<button class="buy-button" id="p-buy" onclick="addToBag(this)">ADD TO BAG</button>
-  <h3 style="margin:0 0 4px">REKOMENDASI SIZE &amp; TB BB</h3>
-  <p style="margin:0 0 16px">Pilih ukuran yang paling pas untuk kenyamanan maksimal</p>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:20px;text-align:center">
-    <tr><th colspan="4" style="background:#000;color:#fff;padding:10px">REKOMENDASI UKURAN PRIA</th></tr>
-    <tr style="background:#eee;color:#000"><th style="border:1px solid #ccc;padding:8px">Ukuran</th><th style="border:1px solid #ccc;padding:8px">Tinggi Badan (TB)</th><th style="border:1px solid #ccc;padding:8px">Berat Badan (BB)</th><th style="border:1px solid #ccc;padding:8px">Rekomendasi</th></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>S</b></td><td style="border:1px solid #ccc;padding:8px">145 - 155 cm</td><td style="border:1px solid #ccc;padding:8px">40 - 50 kg</td><td style="border:1px solid #ccc;padding:8px"><b>S</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>M</b></td><td style="border:1px solid #ccc;padding:8px">155 - 160 cm</td><td style="border:1px solid #ccc;padding:8px">50 - 60 kg</td><td style="border:1px solid #ccc;padding:8px"><b>M</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>L</b></td><td style="border:1px solid #ccc;padding:8px">160 - 165 cm</td><td style="border:1px solid #ccc;padding:8px">60 - 70 kg</td><td style="border:1px solid #ccc;padding:8px"><b>L</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>XL</b></td><td style="border:1px solid #ccc;padding:8px">165 - 170 cm</td><td style="border:1px solid #ccc;padding:8px">70 - 80 kg</td><td style="border:1px solid #ccc;padding:8px"><b>XL</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>XXL</b></td><td style="border:1px solid #ccc;padding:8px">&gt; 170 cm</td><td style="border:1px solid #ccc;padding:8px">80 - 90 kg</td><td style="border:1px solid #ccc;padding:8px"><b>XXL - 3XL</b></td></tr>
-  </table>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:20px;text-align:center">
-    <tr><th colspan="4" style="background:#000;color:#fff;padding:10px">REKOMENDASI UKURAN WANITA</th></tr>
-    <tr style="background:#eee"><th style="border:1px solid #ccc;padding:8px">Ukuran</th><th style="border:1px solid #ccc;padding:8px">Tinggi Badan (TB)</th><th style="border:1px solid #ccc;padding:8px">Berat Badan (BB)</th><th style="border:1px solid #ccc;padding:8px">Rekomendasi</th></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>S</b></td><td style="border:1px solid #ccc;padding:8px">140 - 145 cm</td><td style="border:1px solid #ccc;padding:8px">35 - 45 kg</td><td style="border:1px solid #ccc;padding:8px"><b>S</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>M</b></td><td style="border:1px solid #ccc;padding:8px">145 - 150 cm</td><td style="border:1px solid #ccc;padding:8px">45 - 55 kg</td><td style="border:1px solid #ccc;padding:8px"><b>M</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>L</b></td><td style="border:1px solid #ccc;padding:8px">150 - 155 cm</td><td style="border:1px solid #ccc;padding:8px">55 - 65 kg</td><td style="border:1px solid #ccc;padding:8px"><b>L</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>XL</b></td><td style="border:1px solid #ccc;padding:8px">155 - 160 cm</td><td style="border:1px solid #ccc;padding:8px">65 - 70 kg</td><td style="border:1px solid #ccc;padding:8px"><b>XL</b></td></tr>
-    <tr><td style="border:1px solid #ccc;padding:8px"><b>XXL</b></td><td style="border:1px solid #ccc;padding:8px">&gt; 160 cm</td><td style="border:1px solid #ccc;padding:8px">70 - 80 kg</td><td style="border:1px solid #ccc;padding:8px"><b>XXL</b></td></tr>
-  </table>
-
-  <div style="border:1px solid #ccc;border-radius:12px;overflow:hidden;margin-bottom:16px">
-    <div style="background:#000;color:#fff;text-align:center;padding:10px"><b>PANDUAN SINGKAT</b></div>
-    <div style="display:flex;text-align:center">
-      <div style="flex:1;padding:14px;border-right:1px solid #ccc"><b>PRIA</b><br>TB : 145 - 170 cm<br>BB : 40 - 80 kg</div>
-      <div style="flex:1;padding:14px"><b>WANITA</b><br>TB : 140 - 160 cm<br>BB : 35 - 70 kg</div>
-    </div>
-    <p style="text-align:center;margin:0;padding:10px"><i>Jika ragu, pilih size lebih besar untuk kenyamanan lebih.</i></p>
-  </div>
-  <div style="margin:24px 0;font-size:14px;line-height:1.7">
-  <b>BAHAN</b><br>
-  Outer: Membran waterproof 3-layer<br>
-  Lining: 100% Polyester<br><br>
-  <b>PERAWATAN</b><br>
-  Cuci mesin air hangat 40°C<br>
-  Jangan pakai pemutih / pelembut<br>
-  Keringkan mesin suhu sedang 20 menit buat aktifin lagi lapisan anti airnya<br>
-  Setrika suhu rendah, tanpa uap
+<div id="p-po" style="margin:12px 0 0;font-weight:700;letter-spacing:1px"></div>
+<div id="p-countdown"></div>
+<button class="buy-button" id="p-buy" onclick="addToBag()" disabled>MEMUAT...</button>
+<button class="wish" id="btnHati" onclick="toggleWishlist()">♡ Wishlist</button>
+<div id="panduan" style="margin-top:28px"></div>
 </div>
-  <div style="border:1px solid #ccc;border-radius:12px;overflow:hidden;margin-bottom:16px">
-    <div style="background:#000;color:#fff;text-align:center;padding:10px"><b>TIPS MEMILIH SIZE</b></div>
-    <ul style="margin:0;padding:14px 14px 14px 34px">
-      <li>Ukur tinggi badan dan berat badan secara akurat.</li>
-      <li>Jika berada di antara dua ukuran, pilih ukuran yang lebih besar.</li>
-      <li>Gunakan size chart sebagai referensi utama.</li>
-    </ul>
-  </div>
-  <div style="border:1px solid #ccc;border-radius:12px;overflow:hidden">
-    <div style="background:#000;color:#fff;text-align:center;padding:10px"><b>CATATAN PENTING</b></div>
-    <ul style="margin:0;padding:14px 14px 14px 34px">
-      <li>Ukuran dapat berbeda tergantung bentuk tubuh masing-masing.</li>
-      <li>Pastikan kenyamanan saat memakai jaket.</li>
-      <li>Jika masih ragu, hubungi admin kami.</li>
-    </ul>
-  </div>
 </div>
-      </div>
-    </div>
-
-
-
-  </div>
 </section>
 
 <footer>
-  <div class="footer-logo">AERTHORN</div>
-  <p>BUILT FOR EXCELLENCE</p>
-  <p>© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
+<div class="footer-logo">AERTHORN</div>
+<p>BUILT FOR EXCELLENCE</p>
+<p>© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
 </footer>
 
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-const id = new URLSearchParams(location.search).get("id") || "men";
-const mentah = ambilProduk().find(x => x.slug === id) || ambilProduk()[0];
-const p = {
-  cat: mentah.koleksi,
-  name: mentah.nama,
-  price: formatRupiah(mentah.harga),
-  img: mentah.gambar,
-  desc: mentah.deskripsi,
-po:mentah.po,stok:mentah.stok,stokUkuran: mentah.stokUkuran};
-document.getElementById("p-img").src = p.img;
-document.getElementById("p-cat").textContent = p.cat;
-document.getElementById("p-name").textContent = p.name;
-document.getElementById("p-price").textContent = p.price;
-document.getElementById("p-desc").textContent = p.desc;
-document.getElementById("p-stok").innerHTML=p.po?"KUOTA PRE-ORDER<br>"+p.stok+" slot tersisa<br>Estimasi produksi 30 hari setelah PO tutup":"STOK<br>"+p.stok+" tersedia";
-const poEl=document.getElementById("p-po");
-if(PRODUK_LIMITED.includes(id)){
- const tick=()=>{let s=Math.floor((new Date(DROP_TUTUP)-Date.now())/1000);
-  if(s<=0){poEl.textContent="LIMITED DROP CLOSED";const b=document.getElementById("p-buy");b.disabled=true;b.textContent="DROP CLOSED";return;}
-  let h=Math.floor(s/86400),j=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),d=s%60;
-  poEl.innerHTML="LIMITED DROP · PRE-ORDER<br>"+h+" Hari : "+String(j).padStart(2,"0")+" Jam : "+String(m).padStart(2,"0")+" Menit : "+String(d).padStart(2,"0")+" Detik";};
- tick();setInterval(tick,1000);
-}else{poEl.textContent="PRE-ORDER";}
-if (p.stok <= 0) { const b = document.getElementById("p-buy"); b.disabled = true; b.textContent = "KUOTA HABIS"; }
-let ukuranDipilih = "";
-document.querySelectorAll(".size-btn").forEach(b=>{let u=b.textContent.trim();if(!p.po&&(p.stokUkuran[u]||0)<=0){b.disabled=true;b.style.opacity="0.35";b.style.textDecoration="line-through";b.style.cursor="not-allowed";}});
+const id=new URLSearchParams(location.search).get("id")||"men";
+const mentah=ambilProduk().find(x=>x.slug===id)||ambilProduk()[0];
+const p={cat:mentah.koleksi,name:mentah.nama,price:formatRupiah(mentah.harga),img:mentah.gambar,desc:mentah.deskripsi,stokUkuran:mentah.stokUkuran||{}};
+const isCelana=/pants|celana/i.test(id+" "+p.name+" "+p.cat);
+const isLimited=!isCelana&&(typeof PRODUK_LIMITED!=="undefined")&&PRODUK_LIMITED.includes(id);
+const kuotaPO=(typeof KUOTA_PO!=="undefined")?KUOTA_PO:100;
+document.title=p.name+" | AERTHORN";
+document.getElementById("p-img").src=p.img;
+document.getElementById("p-cat").textContent=p.cat;
+document.getElementById("p-name").textContent=p.name;
+document.getElementById("p-price").textContent=p.price;
+document.getElementById("p-desc").textContent=p.desc;
+document.getElementById("p-stok").innerHTML="KUOTA PRE-ORDER<br>"+kuotaPO+" pcs untuk semua ukuran<br>Estimasi produksi 30 hari setelah PO tutup";
+
+/* ===== PENGATURAN PO, JADWAL, COUNTDOWN, PROMO & SENSOR ===== */
+let SET=null,EARLY_TERPAKAI=0,DISKON=0,LABEL_PROMO="";
+function hargaFinal(){return Math.round(mentah.harga*(100-DISKON)/100);}
+function poBuka(){
+ if(!SET||!SET.po_open)return false;
+ const sekarang=Date.now();
+ if(SET.po_mulai&&sekarang<new Date(SET.po_mulai).getTime())return false;
+ if(SET.po_selesai&&sekarang>=new Date(SET.po_selesai).getTime())return false;
+ return true;
+}
+function sisaWaktu(iso){
+ let ms=new Date(iso).getTime()-Date.now();
+ if(ms<0)ms=0;
+ const d=Math.floor(ms/86400000);
+ const j=Math.floor(ms%86400000/3600000);
+ const m=Math.floor(ms%3600000/60000);
+ const s=Math.floor(ms%60000/1000);
+ const p2=n=>String(n).padStart(2,"0");
+ return (d>0?d+" hari ":"")+p2(j)+":"+p2(m)+":"+p2(s);
+}
+function teksJadwal(){
+ const fmt=iso=>new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ if(SET&&SET.po_open&&SET.po_mulai&&Date.now()<new Date(SET.po_mulai).getTime())
+  return "PO DIBUKA "+fmt(SET.po_mulai);
+ if(poBuka()&&SET.po_selesai)
+  return "PRE-ORDER OPEN · DITUTUP "+fmt(SET.po_selesai);
+ return poBuka()?"PRE-ORDER OPEN":"PO CLOSED";
+}
+function teksCountdown(){
+ if(!SET||!SET.po_open)return "";
+ if(SET.po_mulai&&Date.now()<new Date(SET.po_mulai).getTime())
+  return sisaWaktu(SET.po_mulai);
+ if(poBuka()&&SET.po_selesai)
+  return sisaWaktu(SET.po_selesai);
+ return "";
+}
+function terapkanPengaturan(){
+ document.getElementById("p-foto").classList.toggle("sensor",!poBuka());
+ document.getElementById("p-price").style.filter=poBuka()?"none":"blur(6px)";
+ const b=document.getElementById("p-buy");
+ const poEl=document.getElementById("p-po");
+ let kandidat=[];
+ if(SET&&SET.promo_aktif&&+SET.promo_persen>0)
+  kandidat.push({persen:+SET.promo_persen,label:(SET.promo_nama||"PROMO")+" -"+SET.promo_persen+"%"});
+ let sisaEarly=0;
+ if(SET&&SET.early_aktif&&+SET.early_persen>0){
+  sisaEarly=Math.max(0,(+SET.early_jumlah||0)-EARLY_TERPAKAI);
+  if(sisaEarly>0)kandidat.push({persen:+SET.early_persen,
+   label:"HARGA SPESIAL "+SET.early_jumlah+" PEMBELI PERTAMA -"+SET.early_persen+"% · sisa "+sisaEarly+" slot"});
+ }
+ kandidat.sort((a,b)=>b.persen-a.persen);
+ DISKON=kandidat.length?kandidat[0].persen:0;
+ LABEL_PROMO=kandidat.length?kandidat[0].label:"";
+ document.getElementById("p-price").innerHTML=DISKON>0
+  ?"<s>"+formatRupiah(mentah.harga)+"</s>"+formatRupiah(hargaFinal())
+  :formatRupiah(mentah.harga);
+ document.getElementById("p-promo").textContent=poBuka()?LABEL_PROMO:"";
+ if(poBuka()){
+  b.disabled=false;b.textContent="ADD TO BAG";
+ }else{
+  b.disabled=true;b.textContent="PO CLOSED";
+ }
+ poEl.textContent=(isLimited?"LIMITED DROP":"REGULAR")+" · "+teksJadwal();
+ document.getElementById("p-countdown").textContent=teksCountdown();
+}
+fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
+ method:'POST',
+ headers:{'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Content-Type':'application/json'},
+ body:'{}'
+}).then(r=>r.json()).then(d=>{
+ SET=(d&&d.toko)||{};
+ EARLY_TERPAKAI=(d&&+d.early_terpakai)||0;
+ terapkanPengaturan();
+ setInterval(terapkanPengaturan,1000);
+}).catch(()=>{SET={po_open:false};terapkanPengaturan();});
+
+function tabel(judul,kolom,baris){
+ return '<table><tr><th colspan="'+kolom.length+'" class="judul-tabel">'+judul+'</th></tr><tr class="kepala">'+kolom.map(k=>'<th>'+k+'</th>').join('')+'</tr>'+
+ baris.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i===0||i===r.length-1?'<b>'+c+'</b>':c)+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+let panduan='<h3 style="margin:0 0 4px">REKOMENDASI SIZE</h3>';
+if(isCelana){
+ panduan+='<p style="margin:0 0 16px">Patokan utama lingkar pinggang, bukan tinggi badan</p>';
+ panduan+=tabel('REKOMENDASI UKURAN CELANA',['Ukuran','Lingkar Pinggang','Panjang Celana','Rekomendasi'],
+ [['S','68 - 74 cm','98 cm','S'],['M','74 - 80 cm','100 cm','M'],['L','80 - 86 cm','102 cm','L'],['XL','86 - 92 cm','104 cm','XL'],['XXL','92 - 98 cm','106 cm','XXL']]);
+ panduan+='<div class="kotak"><div class="kepala-kotak"><b>CARA UKUR PINGGANG</b></div><ul><li>Lingkarkan meteran di pinggang tempat celana biasa dipakai, jangan ditarik kencang.</li><li>Kalau di antara dua ukuran, ambil yang lebih besar biar bebas gerak.</li><li>Panjang celana diukur dari pinggang sampai ujung bawah.</li></ul></div>';
+ panduan+='<div style="margin:24px 0;font-size:14px;line-height:1.7"><b>BAHAN</b><br>Outer: Membran waterproof 3-layer<br>Lining: 100% Polyester<br><br><b>PERAWATAN</b><br>Cuci mesin air hangat 40°C<br>Jangan pakai pemutih / pelembut<br>Keringkan mesin suhu sedang 20 menit buat aktifin lagi lapisan anti airnya<br>Setrika suhu rendah, tanpa uap</div>';
+ panduan+='<div class="kotak"><div class="kepala-kotak"><b>CATATAN PENTING</b></div><ul><li>Ukuran dapat berbeda tergantung bentuk tubuh masing-masing.</li><li>Pastikan pinggang nyaman saat duduk dan jongkok.</li><li>Jika masih ragu, hubungi admin kami.</li></ul></div>';
+}else{
+ panduan+='<p style="margin:0 0 16px">Pilih ukuran yang paling pas untuk kenyamanan maksimal</p>';
+ panduan+=tabel('REKOMENDASI UKURAN PRIA',['Ukuran','Tinggi Badan (TB)','Berat Badan (BB)','Rekomendasi'],
+ [['S','145 - 155 cm','40 - 50 kg','S'],['M','155 - 160 cm','50 - 60 kg','M'],['L','160 - 165 cm','60 - 70 kg','L'],['XL','165 - 170 cm','70 - 80 kg','XL'],['XXL','> 170 cm','80 - 90 kg','XXL - 3XL']]);
+ panduan+=tabel('REKOMENDASI UKURAN WANITA',['Ukuran','Tinggi Badan (TB)','Berat Badan (BB)','Rekomendasi'],
+ [['S','140 - 145 cm','35 - 45 kg','S'],['M','145 - 150 cm','45 - 55 kg','M'],['L','150 - 155 cm','55 - 65 kg','L'],['XL','155 - 160 cm','65 - 70 kg','XL'],['XXL','> 160 cm','70 - 80 kg','XXL']]);
+ panduan+='<div class="kotak"><div class="kepala-kotak"><b>PANDUAN SINGKAT</b></div><div style="display:flex;text-align:center"><div style="flex:1;padding:14px;border-right:1px solid #444"><b>PRIA</b><br>TB : 145 - 170 cm<br>BB : 40 - 80 kg</div><div style="flex:1;padding:14px"><b>WANITA</b><br>TB : 140 - 160 cm<br>BB : 35 - 70 kg</div></div><p style="text-align:center;margin:0;padding:10px"><i>Jika ragu, pilih size lebih besar untuk kenyamanan lebih.</i></p></div>';
+ panduan+='<div style="margin:24px 0;font-size:14px;line-height:1.7"><b>BAHAN</b><br>Outer: Membran waterproof 3-layer<br>Lining: 100% Polyester<br><br><b>PERAWATAN</b><br>Cuci mesin air hangat 40°C<br>Jangan pakai pemutih / pelembut<br>Keringkan mesin suhu sedang 20 menit buat aktifin lagi lapisan anti airnya<br>Setrika suhu rendah, tanpa uap</div>';
+ panduan+='<div class="kotak"><div class="kepala-kotak"><b>TIPS MEMILIH SIZE</b></div><ul><li>Ukur tinggi badan dan berat badan secara akurat.</li><li>Jika berada di antara dua ukuran, pilih ukuran yang lebih besar.</li><li>Gunakan size chart sebagai referensi utama.</li></ul></div>';
+ panduan+='<div class="kotak"><div class="kepala-kotak"><b>CATATAN PENTING</b></div><ul><li>Ukuran dapat berbeda tergantung bentuk tubuh masing-masing.</li><li>Pastikan kenyamanan saat memakai jaket.</li><li>Jika masih ragu, hubungi admin kami.</li></ul></div>';
+}
+document.getElementById("panduan").innerHTML=panduan;
+
+let ukuranDipilih="";
 function pilihUkuran(btn){
-  ukuranDipilih = btn.textContent;
-  const s = p.po ? p.stok : (p.stokUkuran[ukuranDipilih.trim()] || 0);
-document.getElementById("p-stok").innerHTML = p.po ? "<b>KUOTA PO</b><br>" + s + " pcs untuk semua ukuran" : "<b>STOK</b><br>" + (s > 0 ? s + " tersedia untuk ukuran " + ukuranDipilih.trim() : "Habis untuk ukuran " + ukuranDipilih.trim());
-document.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("selected"));
-btn.classList.add("selected");  ukuranDipilih = btn.textContent;
+ ukuranDipilih=btn.textContent.trim();
+ document.getElementById("p-stok").innerHTML="<b>KUOTA PO</b><br>"+kuotaPO+" pcs untuk semua ukuran";
+ document.querySelectorAll(".size-btn").forEach(b=>b.classList.remove("selected"));
+ btn.classList.add("selected");
 }
 function addToBag(){
-  if(!ukuranDipilih){
-    alert("Pilih ukuran dulu ya");
-    return;
-  }
-  let cart = JSON.parse(localStorage.getItem("aerthorn_cart") || "[]");
-let total=cart.filter(i=>i.nama===p.name&&(p.po||i.ukuran===ukuranDipilih)).reduce((s,i)=>s+i.qty,0);
-const batas=p.po?p.stok:(p.stokUkuran[ukuranDipilih.trim()]||0);if(total>=batas){alert((p.po?"Kuota PO tinggal ":"Stok tinggal ")+batas);return;} 
-  cart=cart.filter(i=>i.nama);let ada=cart.find(i=>i.nama===p.name&&i.ukuran===ukuranDipilih);if(ada){ada.qty=(ada.qty||1)+1}else{cart.push({nama:p.name,harga:parseInt(String(p.price).replace(/\D/g,"")),ukuran:ukuranDipilih,qty:1,img:p.img})}
-  localStorage.setItem("aerthorn_cart", JSON.stringify(cart));
-  updateBag();
-  alert(p.name + " ukuran " + ukuranDipilih + " masuk ke bag");
-}function toggleWishlist(){
- let w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');
- if(w.find(i=>i.nama===p.name)){
-  w=w.filter(i=>i.nama!==p.name);
-  alert(p.name+' dihapus dari wishlist');
- }else{
-  w.push({nama:p.name,harga:parseInt(String(p.price).replace(/\D/g,'')),img:p.img});
-  alert(p.name+' masuk wishlist');
- }
+ if(!poBuka()){alert("PO CLOSED");return;}
+ if(!ukuranDipilih){alert("Pilih ukuran dulu ya");return;}
+ let cart=[];try{cart=JSON.parse(localStorage.getItem("aerthorn_cart")||"[]");}catch(e){}
+ cart=cart.filter(i=>i&&i.nama);
+ let total=cart.filter(i=>i.nama===p.name).reduce((s,i)=>s+(i.qty||1),0);
+ if(total>=kuotaPO){alert("Kuota PO tinggal "+kuotaPO);return;}
+ let ada=cart.find(i=>i.nama===p.name&&i.ukuran===ukuranDipilih&&i.harga===hargaFinal());
+ if(ada){ada.qty=(ada.qty||1)+1}
+ else{cart.push({nama:p.name,harga:hargaFinal(),harga_asli:mentah.harga,diskon_persen:DISKON,promo:LABEL_PROMO,ukuran:ukuranDipilih,qty:1,img:p.img})}
+ localStorage.setItem("aerthorn_cart",JSON.stringify(cart));
+ if(typeof updateBag==="function")updateBag();
+ alert(p.name+" ukuran "+ukuranDipilih+" masuk ke bag");
+}
+function toggleWishlist(){
+ let w=[];try{w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');}catch(e){}
+ if(w.find(i=>i.nama===p.name)){w=w.filter(i=>i.nama!==p.name);alert(p.name+' dihapus dari wishlist');}
+ else{w.push({nama:p.name,harga:mentah.harga,img:p.img});alert(p.name+' masuk wishlist');}
  localStorage.setItem('aerthorn_wishlist',JSON.stringify(w));
  gambarHati();
 }
 function gambarHati(){
- let w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');
- btnHati.textContent=w.find(i=>i.nama===p.name)?'♥ Di Wishlist':'♡ Wishlist';
+ let w=[];try{w=JSON.parse(localStorage.getItem('aerthorn_wishlist')||'[]');}catch(e){}
+ document.getElementById('btnHati').textContent=w.find(i=>i.nama===p.name)?'♥ Di Wishlist':'♡ Wishlist';
 }
-let btnHati=document.createElement('button');
-btnHati.style.cssText='display:block;width:100%;padding:14px;margin-top:10px;background:white;border:1px solid black;cursor:pointer;font-weight:bold';
-btnHati.onclick=toggleWishlist;
-document.querySelector('.buy-button').after(btnHati);
 gambarHati();
 </script>
 </body>
