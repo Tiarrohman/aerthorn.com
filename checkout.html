@@ -46,10 +46,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <label class="radio"><input type="radio" name="bayar" value="Transfer Bank" checked> Transfer Bank</label>
 <label class="radio"><input type="radio" name="bayar" value="QRIS"> QRIS</label>
 <label class="radio"><input type="radio" name="bayar" value="E-Wallet"> E-Wallet</label>
-<label class="radio"><input type="radio" name="bayar" value="COD"> COD</label>
 
 <button id="btnKonfirmasi" onclick="konfirmasi()">KONFIRMASI PESANAN</button>
-<p class="catatan">Setelah konfirmasi, kamu diarahkan ke WhatsApp admin untuk penyelesaian pembayaran. Pesananmu juga tercatat otomatis di sistem kami.</p>
+<p class="catatan">Setelah konfirmasi, kamu diarahkan ke halaman pembayaran Midtrans. Pesananmu juga tercatat otomatis di sistem kami.</p>
 
 <script>
 const SB='https://pdcyudpmlzbfujslonxs.supabase.co';
@@ -78,9 +77,6 @@ async function konfirmasi(){
  if(!nama||!wa||!alamat)return alert('Isi nama, nomor WhatsApp, dan alamat dulu');
  if(!/^(\+62|62|0)8\d{7,12}$/.test(wa.replace(/[\s-]/g,'')))return alert('Nomor WhatsApp tidak valid');
 
- /* buka tab SEKARANG, selagi masih dianggap klik user */
- let tabWA=window.open('about:blank','_blank');
-
  let btn=document.getElementById('btnKonfirmasi');
  btn.disabled=true;btn.textContent='MEMPROSES...';
  localStorage.setItem('aerthorn_alamat',JSON.stringify({nama,wa,alamat}));
@@ -88,7 +84,7 @@ async function konfirmasi(){
  let bayar=document.querySelector('input[name=bayar]:checked').value;
  let total=subtotal()+ongkir();
  let id=Date.now();
- let pesanan={id,tanggal:new Date().toLocaleString('id-ID'),items:cart,total,bayar:bayar+' · '+k.options[k.selectedIndex].text,status:'Menunggu konfirmasi',nama,wa,alamat,resi:''};
+ let pesanan={id,tanggal:new Date().toLocaleString('id-ID'),items:cart,total,bayar:bayar+' · '+k.options[k.selectedIndex].text,status:'Menunggu pembayaran',nama,wa,alamat,resi:''};
 
  let masukDatabase=false;
  try{
@@ -100,35 +96,45 @@ async function konfirmasi(){
   masukDatabase=r.ok;
  }catch(e){masukDatabase=false;}
 
- if(masukDatabase){
-  try{
-   await fetch(SB+'/rest/v1/rpc/kurangi_stok',{
-    method:'POST',
-    headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({p_items:cart})
-   });
-  }catch(e){}
+ if(!masukDatabase){
+  alert('Pesanan belum masuk database, pembayaran dibatalkan. Coba lagi ya.');
+  btn.disabled=false;btn.textContent='KONFIRMASI PESANAN';
+  return;
  }
+
+ try{
+  await fetch(SB+'/rest/v1/rpc/kurangi_stok',{
+   method:'POST',
+   headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+   body:JSON.stringify({p_items:cart})
+  });
+ }catch(e){}
 
  let orders=[];try{orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');}catch(e){}
  orders.unshift(pesanan);
  localStorage.setItem('aerthorn_orders',JSON.stringify(orders));
 
- let pesan=['*PESANAN BARU AERTHORN*','No. Pesanan: ATH-'+id,'',
- ...cart.map(i=>'- '+i.nama+' ('+i.ukuran+') x'+i.qty+' = '+rp(i.harga*i.qty)),
- '','Subtotal: '+rp(subtotal()),'Ongkir: '+rp(ongkir()),
- '','Nama: '+nama,'WhatsApp: '+wa,'Alamat: '+alamat,
- 'Pengiriman: '+k.options[k.selectedIndex].text,
- 'Status: PRE-ORDER','Estimasi produksi: 30 hari setelah PO tutup',
- 'Pembayaran: '+bayar,'*Total: '+rp(total)+'*'].join('\n');
-
- if(masukDatabase)localStorage.removeItem('aerthorn_cart');
- else alert('Pesanan belum masuk database, keranjang tidak dihapus. Tetap lanjut ke WhatsApp ya.');
-
- let urlWA='https://wa.me/6282216648314?text='+encodeURIComponent(pesan);
- btn.textContent='PESANAN TERKIRIM';
- if(tabWA&&!tabWA.closed){tabWA.location.href=urlWA;setTimeout(()=>location.href='index.html',800);}
- else location.href=urlWA;
+ btn.textContent='MEMBUKA PEMBAYARAN...';
+ try{
+  let res=await fetch(SB+'/functions/v1/midtrans-create-transaction',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},
+   body:JSON.stringify({
+    amount:total,
+    orderId:'ATH-'+id,
+    customerName:nama,
+    customerEmail:wa.replace(/\D/g,'')+'@aerthorn.id',
+    itemName:'Pesanan Aerthorn ('+bayar+')'
+   })
+  });
+  let data=await res.json();
+  if(!res.ok||!data.redirectUrl)throw new Error(data.error||'Gagal membuat pembayaran');
+  localStorage.removeItem('aerthorn_cart');
+  location.href=data.redirectUrl;
+ }catch(e){
+  alert('Pembayaran gagal dibuat: '+e.message);
+  btn.disabled=false;btn.textContent='KONFIRMASI PESANAN';
+ }
 }
 if(!cart.length)location.href='cart.html';
 hitung();
