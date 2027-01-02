@@ -72,24 +72,7 @@ async function viewPesanan(el){
   <div id="list"></div>`;
   renderPesanan();
 }
-function renderPesanan(){
-  const q=(document.getElementById('cari').value||'').toLowerCase();
-  document.getElementById('list').innerHTML=ORDERS.map((o,i)=>({o,i}))
-  .filter(({o})=>(FILTER==='semua'||o.status===FILTER)&&JSON.stringify(o).toLowerCase().includes(q))
-  .map(({o,i})=>`<div class="card">
-    <b>#${o.id} ${esc(o.nama)}</b> <small>${esc(o.created_at||'')}</small><br>
-    ${esc(fmtItems(o.items))}<br>Total: <b>${rp(o.total)}</b> (ongkir ${rp(o.ongkir)})<br>
-    <small>${esc(o.alamat||'')} ${esc(o.kota||'')} ${esc(o.kode_pos||'')}<br>Kurir: ${esc(o.kurir||'')} ${esc(o.layanan||'')}</small><br>
-    <a target="_blank" href="https://wa.me/${String(o.wa||o.telepon||'').replace(/^0/,'62').replace(/\D/g,'')}">Chat WA ${esc(o.wa||o.telepon||'')}</a>
-    <div class="row">
-      <select id="st${i}">${['Menunggu Pembayaran','Diproses','Dikirim','Selesai','Dibatalkan'].map(s=>
-        `<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>
-      <input id="resi${i}" value="${esc(o.resi||'')}" placeholder="resi">
-    </div>
-    <button onclick="simpanPesanan(${i})">Simpan</button>
-    <small>Dibatalkan = stok balik, batal dibatalin = stok kepotong lagi</small>
-  </div>`).join('')||'Tidak ada pesanan';
-}
+
 async function simpanPesanan(i){
   const o=ORDERS[i],status=document.getElementById('st'+i).value,resi=document.getElementById('resi'+i).value.trim();
   try{
@@ -117,6 +100,38 @@ async function viewProduk(el){
   PRODUK=await rpc('ambil_produk',{})||[];
   el.innerHTML='<h3>Tambah produk baru</h3>'+formProduk({},-1)+'<h3>Produk ada</h3>'+
     PRODUK.map((p,i)=>formProduk(p,i)).join('');
+}
+  function statusBersih(s){
+  s=String(s||'');
+  return /menunggu/i.test(s)?'Menunggu Pembayaran':s;
+}
+function renderPesanan(){
+  const q=(document.getElementById('cari').value||'').toLowerCase();
+  document.getElementById('list').innerHTML=ORDERS.map((o,i)=>({o,i}))
+  .filter(({o})=>(FILTER==='semua'||statusBersih(o.status)===FILTER)&&JSON.stringify(o).toLowerCase().includes(q))
+  .map(({o,i})=>{
+    const items=Array.isArray(o.items)?o.items:[];
+    const sub=items.reduce((a,x)=>a+(+x.harga||0)*(+x.qty||1),0);
+    const ongkir=o.ongkir!=null?+o.ongkir:Math.max(0,(+o.total||0)-sub);
+    const tgl=o.created_at?new Date(o.created_at):new Date(+o.id);
+    const tanggal=isNaN(tgl)?'':tgl.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const bayar=String(o.bayar||'');
+    const kurir=o.kurir||(bayar.includes('·')?bayar.split('·')[1].trim():'');
+    return `<div class="card">
+    <b>#${o.id} ${esc(o.nama)}</b><br>
+    <small>${esc(tanggal)} | Status: ${esc(statusBersih(o.status))}</small><br>
+    ${esc(fmtItems(o.items))}<br>Total: <b>${rp(o.total)}</b> (ongkir ${rp(ongkir)})<br>
+    <small>${esc(o.alamat||'')} ${esc(o.kota||'')} ${esc(o.kode_pos||'')}<br>
+    Pembayaran: ${esc(bayar.split('·')[0].trim())}<br>Kurir: ${esc(kurir)} ${esc(o.layanan||'')}</small><br>
+    <a target="_blank" href="https://wa.me/${String(o.wa||o.telepon||'').replace(/^0/,'62').replace(/\D/g,'')}">Chat WA ${esc(o.wa||o.telepon||'')}</a>
+    <div class="row">
+      <select id="st${i}">${['Menunggu Pembayaran','Diproses','Dikirim','Selesai','Dibatalkan'].map(s=>
+        `<option ${statusBersih(o.status)===s?'selected':''}>${s}</option>`).join('')}</select>
+      <input id="resi${i}" value="${esc(o.resi||'')}" placeholder="resi">
+    </div>
+    <button onclick="simpanPesanan(${i})">Simpan</button>
+    <small>Dibatalkan = stok balik, batal dibatalin = stok kepotong lagi</small>
+  </div>`;}).join('')||'Tidak ada pesanan';
 }
 async function simpanProduk(i){
   const p=i>=0?{...PRODUK[i]}:{};
