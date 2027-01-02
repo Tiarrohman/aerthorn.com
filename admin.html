@@ -5,18 +5,16 @@
 <style>
 body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:12px}
 button{background:#fff;color:#000;border:0;padding:8px 12px;border-radius:6px;font-weight:bold;margin:2px}
-button.merah{background:#c0392b;color:#fff}
-button.aktif{background:#f5c518}
+button.merah{background:#c0392b;color:#fff}button.aktif{background:#f5c518}
 input,select,textarea{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #444;background:#222;color:#eee;box-sizing:border-box}
 .card{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:12px;margin:10px 0}
-.row{display:flex;gap:6px}.row>*{flex:1}
-small{color:#aaa}a{color:#7cf}
+.row{display:flex;gap:6px}.row>*{flex:1}small{color:#aaa}a{color:#7cf}
 </style></head><body>
 <h2>Admin AERTHORN FINAL</h2>
+<button onclick="show('ringkasan')">Ringkasan</button>
 <button onclick="show('pesanan')">Pesanan</button>
 <button onclick="show('produk')">Produk</button>
-<button onclick="show('kode')">Kode Promo</button>
-<button onclick="show('nomor')">Kode Nomor</button>
+<button onclick="show('kode')">Kode Verifikasi</button>
 <div id="isi">Memuat...</div>
 <script>
 window.onerror=m=>document.getElementById('isi').innerHTML='<p style="color:#f66">ERROR: '+m+'</p>';
@@ -24,18 +22,19 @@ const SB='https://pdcyudpmlzbfujslonxs.supabase.co';
 const KEY='sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb';
 let PW=sessionStorage.getItem('pw')||prompt('Password admin');
 sessionStorage.setItem('pw',PW);
-let ORDERS=[],PRODUK=[],KODE=[],NOMOR=[],FILTER='semua';
+let ORDERS=[],PRODUK=[],KODE=[],NOMOR=[],FILTER='semua',KFILTER='semua';
 async function rpc(fn,body){
   const c=new AbortController();setTimeout(()=>c.abort(),15000);
   const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,
     headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
-    body:JSON.stringify(body)});
+    body:JSON.stringify(body||{})});
   const t=await r.text();if(!r.ok)throw new Error(fn+': '+t);
   return t?JSON.parse(t):null;
 }
 const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const batal=s=>String(s||'').toLowerCase().includes('batal');
+const acak=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
 function fmtItems(it){
   if(typeof it==='string')return it;
   return (Array.isArray(it)?it:[it]).map(x=>`${x.nama||x.name||''} (${x.ukuran||x.size||''}) x${x.qty||x.jumlah||1}`).join(', ');
@@ -50,34 +49,37 @@ function parseItems(it){
 async function show(tab){
   const el=document.getElementById('isi');el.innerHTML='Memuat...';
   try{
+    if(tab==='ringkasan')await viewRingkasan(el);
     if(tab==='pesanan')await viewPesanan(el);
     if(tab==='produk')await viewProduk(el);
-    if(tab==='kode')await viewKode(el,'kode');
-    if(tab==='nomor')await viewKode(el,'nomor');
+    if(tab==='kode')await viewKode(el);
   }catch(e){el.innerHTML='<p style="color:#f66">'+esc(e.message)+'</p>';}
 }
-/* ===== PESANAN ===== */
+async function viewRingkasan(el){
+  ORDERS=await rpc('admin_lihat_pesanan',{p_password:PW})||[];
+  PRODUK=await rpc('ambil_produk',{})||[];
+  KODE=await rpc('admin_lihat_kode',{p_password:PW})||[];
+  NOMOR=await rpc('admin_lihat_kode_nomor',{p_password:PW})||[];
+  const omzet=ORDERS.filter(o=>!batal(o.status)).reduce((a,o)=>a+ +o.total,0);
+  el.innerHTML=`<div class="card">Pesanan: <b>${ORDERS.length}</b><br>Omzet (tanpa batal): <b>${rp(omzet)}</b><br>
+  Produk: <b>${PRODUK.length}</b><br>Kode reguler: <b>${KODE.length}</b> | Kode bernomor: <b>${NOMOR.length}</b></div>`;
+}
 async function viewPesanan(el){
   ORDERS=await rpc('admin_lihat_pesanan',{p_password:PW})||[];
-  const total=ORDERS.filter(o=>!batal(o.status)).reduce((a,o)=>a+ +o.total,0);
-  el.innerHTML=`<p>Total ${ORDERS.length} pesanan | Omzet (tanpa batal): <b>${rp(total)}</b></p>
-  <input id="cari" placeholder="Cari nama / id / WA" oninput="renderPesanan()">
+  el.innerHTML=`<input id="cari" placeholder="Cari nama / id / WA" oninput="renderPesanan()">
   <div>${['semua','Menunggu Pembayaran','Diproses','Dikirim','Selesai','Dibatalkan'].map(s=>
-    `<button class="${FILTER===s?'aktif':''}" onclick="FILTER='${s}';renderPesanan()">${s}</button>`).join('')}</div>
+    `<button class="${FILTER===s?'aktif':''}" onclick="FILTER='${s}';show('pesanan')">${s}</button>`).join('')}</div>
   <div id="list"></div>`;
   renderPesanan();
 }
 function renderPesanan(){
   const q=(document.getElementById('cari').value||'').toLowerCase();
   document.getElementById('list').innerHTML=ORDERS.map((o,i)=>({o,i}))
-  .filter(({o})=>(FILTER==='semua'||o.status===FILTER)&&
-    JSON.stringify(o).toLowerCase().includes(q))
+  .filter(({o})=>(FILTER==='semua'||o.status===FILTER)&&JSON.stringify(o).toLowerCase().includes(q))
   .map(({o,i})=>`<div class="card">
     <b>#${o.id} ${esc(o.nama)}</b> <small>${esc(o.created_at||'')}</small><br>
-    ${esc(fmtItems(o.items))}<br>
-    Total: <b>${rp(o.total)}</b> (ongkir ${rp(o.ongkir)})<br>
-    <small>${esc(o.alamat||'')} ${esc(o.kota||'')} ${esc(o.kode_pos||'')}<br>
-    Kurir: ${esc(o.kurir||'')} ${esc(o.layanan||'')}</small><br>
+    ${esc(fmtItems(o.items))}<br>Total: <b>${rp(o.total)}</b> (ongkir ${rp(o.ongkir)})<br>
+    <small>${esc(o.alamat||'')} ${esc(o.kota||'')} ${esc(o.kode_pos||'')}<br>Kurir: ${esc(o.kurir||'')} ${esc(o.layanan||'')}</small><br>
     <a target="_blank" href="https://wa.me/${String(o.wa||o.telepon||'').replace(/^0/,'62').replace(/\D/g,'')}">Chat WA ${esc(o.wa||o.telepon||'')}</a>
     <div class="row">
       <select id="st${i}">${['Menunggu Pembayaran','Diproses','Dikirim','Selesai','Dibatalkan'].map(s=>
@@ -97,11 +99,10 @@ async function simpanPesanan(i){
     alert('Tersimpan');show('pesanan');
   }catch(e){alert('GAGAL: '+e.message);}
 }
-/* ===== PRODUK ===== */
 function formProduk(p,i){
   const s=p.stok||{};
   return `<div class="card">
-    <label>ID (unik, jangan diganti kalau sudah ada)</label><input id="pid${i}" value="${esc(p.id||'')}">
+    <label>ID</label><input id="pid${i}" value="${esc(p.id||'')}">
     <label>Nama</label><input id="pnama${i}" value="${esc(p.nama||'')}">
     <label>Harga</label><input id="pharga${i}" type="number" value="${p.harga||0}">
     <label>Kategori</label><input id="pkat${i}" value="${esc(p.kategori||'')}">
@@ -113,7 +114,7 @@ function formProduk(p,i){
   </div>`;
 }
 async function viewProduk(el){
-  PRODUK=await rpc('admin_lihat_produk',{p_password:PW})||[];
+  PRODUK=await rpc('ambil_produk',{})||[];
   el.innerHTML='<h3>Tambah produk baru</h3>'+formProduk({},-1)+'<h3>Produk ada</h3>'+
     PRODUK.map((p,i)=>formProduk(p,i)).join('');
 }
@@ -127,7 +128,7 @@ async function simpanProduk(i){
   p.deskripsi=document.getElementById('pdesk'+i).value.trim();
   p.stok={};['S','M','L','XL'].forEach(u=>p.stok[u]=+document.getElementById('pstok'+i+u).value);
   if(!p.id||!p.nama)return alert('ID dan nama wajib diisi');
-  try{await rpc('admin_simpan_produk',{p_password:PW,p_data:p});alert('Tersimpan');show('produk');}
+  try{await rpc('admin_simpan_produk',{p_password:PW,p_produk:p});alert('Tersimpan');show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
 async function hapusProduk(i){
@@ -135,38 +136,75 @@ async function hapusProduk(i){
   try{await rpc('admin_hapus_produk',{p_password:PW,p_id:String(PRODUK[i].id)});show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
-/* ===== KODE PROMO & KODE NOMOR ===== */
-async function viewKode(el,jenis){
-  const data=await rpc(jenis==='kode'?'admin_lihat_kode':'admin_lihat_kode_nomor',{p_password:PW})||[];
-  if(jenis==='kode')KODE=data;else NOMOR=data;
-  const contoh=jenis==='kode'?{kode:'HEMAT10',persen:10,aktif:true}:{kode:'AER001',nomor:1,aktif:true};
-  el.innerHTML=`<h3>${jenis==='kode'?'Kode Promo':'Kode Nomor'}</h3>
-  <p><small>Edit langsung JSON-nya. Tambah baru: isi form kosong di bawah.</small></p>
-  <div class="card"><textarea id="baru" rows="4">${esc(JSON.stringify(contoh,null,1))}</textarea>
-  <button onclick="simpanKode('${jenis}',-1)">Tambah</button></div>`+
-  data.map((k,i)=>`<div class="card">
-    <textarea id="kode${i}" rows="5">${esc(JSON.stringify(k,null,1))}</textarea>
-    <button onclick="simpanKode('${jenis}',${i})">Simpan</button>
-    <button class="merah" onclick="hapusKode('${jenis}',${i})">Hapus</button>
-  </div>`).join('');
+/* ===== KODE VERIFIKASI ===== */
+async function viewKode(el){
+  KODE=await rpc('admin_lihat_kode',{p_password:PW})||[];
+  NOMOR=await rpc('admin_lihat_kode_nomor',{p_password:PW})||[];
+  el.innerHTML=`<h3>Kode Verifikasi Produk</h3>
+  <div class="card">
+    <input id="knama" placeholder="Nama produk">
+    <div class="row">
+      <select id="ktipe"><option value="limited">Limited</option><option value="reguler">Reguler</option></select>
+      <input id="kjumlah" type="number" value="10" placeholder="Jumlah">
+      <input id="ktotal" type="number" value="100" placeholder="Total edisi">
+    </div>
+    <small>Limited = kode bernomor (isi total edisi). Reguler = kode biasa.</small><br>
+    <button onclick="buatKode()">Buat Kode Baru</button>
+    <button onclick="lembarQR()">Lembar Cetak QR</button>
+  </div>
+  <input id="kcari" placeholder="Cari kode / produk" oninput="renderKode()">
+  <div>${['semua','limited','reguler'].map(s=>
+    `<button class="${KFILTER===s?'aktif':''}" onclick="KFILTER='${s}';show('kode')">${s==='semua'?'Semua kode':s}</button>`).join('')}</div>
+  <div id="klist"></div>`;
+  renderKode();
 }
-async function simpanKode(jenis,i){
-  let data;
-  try{data=JSON.parse(document.getElementById(i<0?'baru':'kode'+i).value);}
-  catch(e){return alert('JSON salah: '+e.message);}
+function semuaKode(){
+  return [...NOMOR.map(k=>({...k,_nomor:true})),...KODE.map(k=>({...k,_nomor:false}))];
+}
+function renderKode(){
+  const q=(document.getElementById('kcari').value||'').toLowerCase();
+  document.getElementById('klist').innerHTML=semuaKode()
+  .filter(k=>(KFILTER==='semua'||String(k.tipe||'').toLowerCase()===KFILTER)&&JSON.stringify(k).toLowerCase().includes(q))
+  .map(k=>`<div class="card"><b>${esc(k.kode)}</b> ${k.total?`(${esc(k.nomor||'')}/${esc(k.total)})`:''}<br>
+    <small>${esc(k.produk||'')} | ${esc(k.tipe||'')} ${k.terpakai?'| sudah terpakai':''}</small><br>
+    <button class="merah" onclick="hapusKode('${esc(k.kode)}')">Hapus</button></div>`).join('')
+    ||'Belum ada kode';
+}
+async function buatKode(){
+  const produk=document.getElementById('knama').value.trim();
+  const tipe=document.getElementById('ktipe').value;
+  const jumlah=+document.getElementById('kjumlah').value;
+  const total=+document.getElementById('ktotal').value;
+  if(!produk||jumlah<1)return alert('Isi nama produk dan jumlah');
   try{
-    await rpc(jenis==='kode'?'admin_simpan_kode':'admin_simpan_kode_nomor',{p_password:PW,p_data:data});
-    alert('Tersimpan');show(jenis);
+    for(let n=1;n<=jumlah;n++){
+      if(tipe==='limited'){
+        const kode='AER-'+acak(4)+'-'+String(n).padStart(3,'0');
+        await rpc('admin_tambah_kode_nomor',{p_password:PW,p_kode:kode,p_produk:produk,p_tipe:tipe,p_total:total});
+      }else{
+        const kode='AER-'+acak(6);
+        await rpc('admin_tambah_kode',{p_password:PW,p_kode:kode,p_produk:produk,p_tipe:tipe});
+      }
+    }
+    alert(jumlah+' kode dibuat');show('kode');
   }catch(e){alert('GAGAL: '+e.message);}
 }
-async function hapusKode(jenis,i){
-  const k=(jenis==='kode'?KODE:NOMOR)[i];
-  if(!confirm('Hapus '+JSON.stringify(k)+'?'))return;
-  try{
-    await rpc(jenis==='kode'?'admin_hapus_kode':'admin_hapus_kode_nomor',
-      {p_password:PW,p_id:String(k.id??k.kode??'')});
-    show(jenis);
-  }catch(e){alert('GAGAL: '+e.message);}
+async function hapusKode(kode){
+  if(!confirm('Hapus '+kode+'?'))return;
+  try{await rpc('admin_hapus_kode',{p_password:PW,p_kode:kode});show('kode');}
+  catch(e){alert('GAGAL: '+e.message);}
 }
-show('pesanan');
+function lembarQR(){
+  const list=semuaKode();
+  if(!list.length)return alert('Belum ada kode');
+  const w=window.open('','_blank');
+  w.document.write('<html><body style="font-family:sans-serif">'+list.map(k=>{
+    const url=location.origin+'/?kode='+encodeURIComponent(k.kode);
+    return `<div style="display:inline-block;text-align:center;margin:10px">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}"><br>
+      <b>${esc(k.kode)}</b><br>${esc(k.produk||'')}</div>`;
+  }).join('')+'</body></html>');
+  w.document.close();
+}
+show('ringkasan');
 </script></body></html>
