@@ -159,7 +159,10 @@ async function viewKode(el){
   renderKode();
 }
 function semuaKode(){
-  return [...NOMOR.map(k=>({...k,_nomor:true})),...KODE.map(k=>({...k,_nomor:false}))];
+  const map=new Map();
+  KODE.forEach(k=>map.set(k.kode,{...k,_nomor:false}));
+  NOMOR.forEach(k=>map.set(k.kode,{...k,_nomor:true}));
+  return [...map.values()];
 }
 function renderKode(){
   const q=(document.getElementById('kcari').value||'').toLowerCase();
