@@ -38,9 +38,7 @@ body{background:#0a0a0a;color:#fff}label{color:#fff}input,textarea,select{backgr
 <label class="radio"><input type="radio" name="bayar" value="Transfer Bank" checked> Transfer Bank</label>
 <label class="radio"><input type="radio" name="bayar" value="QRIS"> QRIS</label>
 <label class="radio"><input type="radio" name="bayar" value="E-Wallet"> E-Wallet</label>
-<label class="radio"><input type="radio" name="bayar" value="COD"> COD</label>
-
-<button onclick="konfirmasi()">KONFIRMASI PESANAN</button>
+<button id="tombol" onclick="konfirmasi()">KONFIRMASI PESANAN</button>
 
 <script>
 let cart=JSON.parse(localStorage.getItem('aerthorn_cart')||'[]');
@@ -53,26 +51,60 @@ function hitung(){
  let ongkir=+document.getElementById('kirim').value;
  document.getElementById('total').innerText='Total: '+rp(subtotal()+ongkir);
 }
-function konfirmasi(){
+async function konfirmasi(){
  let nama=document.getElementById('nama').value.trim();
  let wa=document.getElementById('wa').value.trim();
  let alamat=document.getElementById('alamat').value.trim();
  if(!cart.length)return alert('Keranjang kosong');
  if(!nama||!wa||!alamat)return alert('Isi nama, nomor WhatsApp, dan alamat dulu');
-if(!/^(\+62|62|0)8\d{7,12}$/.test(wa.replace(/[\s-]/g,'')))return alert('Nomor WhatsApp tidak valid'); localStorage.setItem('aerthorn_alamat',JSON.stringify({nama,wa,alamat}));
+ if(!/^(\+62|62|0)8\d{7,12}$/.test(wa.replace(/[\s-]/g,'')))return alert('Nomor WhatsApp tidak valid');
+ localStorage.setItem('aerthorn_alamat',JSON.stringify({nama,wa,alamat}));
  let k=document.getElementById('kirim');
  let bayar=document.querySelector('input[name=bayar]:checked').value;
+ let total=subtotal()+ +k.value;
  let orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');
-orders.unshift({id:Date.now(),tanggal:new Date().toLocaleString('id-ID'),items:cart,total:subtotal()+ +k.value,bayar,status:'Menunggu konfirmasi',nama,wa,alamat,resi:''});
-localStorage.setItem('aerthorn_orders',JSON.stringify(orders));
+ orders.unshift({id:Date.now(),tanggal:new Date().toLocaleString('id-ID'),items:cart,total:total,bayar,status:'Menunggu pembayaran',nama,wa,alamat,resi:''});
+ localStorage.setItem('aerthorn_orders',JSON.stringify(orders));
 
- let pesan=['*PESANAN BARU AERTHORN*','',
-...cart.map(i=>'- '+i.nama+' ('+i.ukuran+') x'+i.qty+' = '+rp(i.harga*i.qty)),
-'','Nama: '+nama,'WhatsApp: '+wa,'Alamat: '+alamat,
-'Pengiriman: '+k.options[k.selectedIndex].text,
-'Status: PRE-ORDER (Limited Drop)','Estimasi produksi: 30 hari setelah PO tutup',
-'Pembayaran: '+bayar,'*Total: '+rp(subtotal()+ +k.value)+'*'].join('\n');window.open('https://wa.me/6282216648314?text='+encodeURIComponent(pesan));
- localStorage.removeItem('aerthorn_cart');
+ if(bayar==='COD'){
+  let pesan=['*PESANAN BARU AERTHORN*','',
+  ...cart.map(i=>'- '+i.nama+' ('+i.ukuran+') x'+i.qty+' = '+rp(i.harga*i.qty)),
+  '','Nama: '+nama,'WhatsApp: '+wa,'Alamat: '+alamat,
+  'Pengiriman: '+k.options[k.selectedIndex].text,
+  'Status: PRE-ORDER (Limited Drop)','Estimasi produksi: 30 hari setelah PO tutup',
+  'Pembayaran: COD','*Total: '+rp(total)+'*'].join('\n');
+  window.open('https://wa.me/6282216648314?text='+encodeURIComponent(pesan));
+  localStorage.removeItem('aerthorn_cart');
+  return;
+ }
+
+ let tombol=document.getElementById('tombol');
+ tombol.disabled=true;
+ tombol.innerText='MEMPROSES PEMBAYARAN...';
+ try{
+  let res=await fetch('https://pdcyudpmlzbfujslonxs.supabase.co/functions/v1/midtrans-create-transaction',{
+   method:'POST',
+   headers:{
+    'Content-Type':'application/json',
+    'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb',
+    'Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb'
+   },
+   body:JSON.stringify({
+    amount:total,
+    customerName:nama,
+    customerEmail:wa.replace(/\D/g,'')+'@aerthorn.id',
+    itemName:'Pesanan Aerthorn ('+bayar+')'
+   })
+  });
+  let data=await res.json();
+  if(!res.ok||!data.redirectUrl)throw new Error(data.error||'Gagal membuat pembayaran');
+  localStorage.removeItem('aerthorn_cart');
+  location.href=data.redirectUrl;
+ }catch(e){
+  alert('Pembayaran gagal dibuat: '+e.message);
+  tombol.disabled=false;
+  tombol.innerText='KONFIRMASI PESANAN';
+ }
 }
 if(!cart.length)location.href='cart.html';hitung();
 </script>
