@@ -113,9 +113,7 @@ function formProduk(p,i){
   </div>`;
 }
 async function viewProduk(el){
-  const r=await fetch(SB+'/rest/v1/produk?select=*&order=nama',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-  if(!r.ok)throw new Error(await r.text());
-  PRODUK=await r.json();
+  PRODUK=await rpc('admin_lihat_produk',{p_password:PW})||[];
   el.innerHTML='<h3>Tambah produk baru</h3>'+formProduk({},-1)+'<h3>Produk ada</h3>'+
     PRODUK.map((p,i)=>formProduk(p,i)).join('');
 }
