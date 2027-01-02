@@ -169,9 +169,25 @@ body{padding-bottom:70px}
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-/* ===== PENGATURAN PO, PROMO & SENSOR DARI ADMIN ===== */
+/* ===== PENGATURAN PO, JADWAL, PROMO & SENSOR DARI ADMIN ===== */
 let SET=null,EARLY_TERPAKAI=0;
-function poBuka(){return !!(SET&&SET.po_open);}
+function poBuka(){
+ if(!SET||!SET.po_open)return false;
+ const sekarang=Date.now();
+ if(SET.po_mulai&&sekarang<new Date(SET.po_mulai).getTime())return false;
+ if(SET.po_selesai&&sekarang>=new Date(SET.po_selesai).getTime())return false;
+ return true;
+}
+function teksJadwal(idLang){
+ if(!SET||!SET.po_open)return idLang?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
+ const fmt=iso=>new Date(iso).toLocaleString(idLang?'id-ID':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ if(SET.po_mulai&&Date.now()<new Date(SET.po_mulai).getTime())
+  return (idLang?'PO DIBUKA ':'PO OPENS ')+fmt(SET.po_mulai);
+ if(poBuka()&&SET.po_selesai)
+  return (idLang?'PO DITUTUP ':'PO CLOSES ')+fmt(SET.po_selesai);
+ if(poBuka())return idLang?'PRE-ORDER DIBUKA':'PRE-ORDER OPEN';
+ return idLang?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
+}
 function diskonBerlaku(){
  let kandidat=[];
  if(SET&&SET.promo_aktif&&+SET.promo_persen>0)
@@ -202,7 +218,7 @@ ${poBuka()&&d.label?'<div class="promo">'+d.label+'</div>':''}
 </div>`;}).join('');
  const dc=document.getElementById('drop-count');
  const idLang=localStorage.getItem('aerthorn_lang')==='id';
- dc.textContent=SET?(poBuka()?(idLang?'PRE-ORDER DIBUKA':'PRE-ORDER OPEN'):(idLang?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED')):'';
+ dc.textContent=SET?teksJadwal(idLang):'';
 }
 renderProduk();
 fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
