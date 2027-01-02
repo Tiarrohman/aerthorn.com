@@ -70,7 +70,7 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 
 <section class="products">
 <div class="product-card">
-<div class="sensor"><img id="p-img" src="" alt=""></div>
+<div class="sensor" id="p-foto"><img id="p-img" src="" alt=""></div>
 <div class="product-info">
 <small id="p-cat"></small>
 <h3 id="p-name"></h3>
@@ -117,11 +117,14 @@ document.getElementById("p-price").textContent=p.price;
 document.getElementById("p-desc").textContent=p.desc;
 document.getElementById("p-stok").innerHTML="KUOTA PRE-ORDER<br>"+kuotaPO+" pcs untuk semua ukuran<br>Estimasi produksi 30 hari setelah PO tutup";
 
-/* ===== PENGATURAN PO & PROMO DARI ADMIN ===== */
+/* ===== PENGATURAN PO, PROMO & SENSOR DARI ADMIN ===== */
 let SET=null,EARLY_TERPAKAI=0,DISKON=0,LABEL_PROMO="";
 function hargaFinal(){return Math.round(mentah.harga*(100-DISKON)/100);}
 function poBuka(){return !!(SET&&SET.po_open);}
 function terapkanPengaturan(){
+ /* sensor: PO CLOSED = blur, PO OPEN = jelas */
+ document.getElementById("p-foto").classList.toggle("sensor",!poBuka());
+ document.getElementById("p-price").style.filter=poBuka()?"none":"blur(6px)";
  const b=document.getElementById("p-buy");
  const poEl=document.getElementById("p-po");
  let kandidat=[];
