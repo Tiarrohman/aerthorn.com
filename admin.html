@@ -6,24 +6,26 @@
 body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:12px}
 button{background:#fff;color:#000;border:0;padding:8px 12px;border-radius:6px;font-weight:bold}
 button.merah{background:#c0392b;color:#fff}
-input,select,textarea{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #444;background:#222;color:#eee;box-sizing:border-box}
+input{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #444;background:#222;color:#eee;box-sizing:border-box}
 .card{background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:12px;margin:10px 0}
 .row{display:flex;gap:6px}.row>*{flex:1}
 small{color:#aaa}.tab{margin-right:6px}
 </style></head><body>
-<h2>Admin AERTHORN</h2>
+<h2>Admin AERTHORN V9</h2>
 <button class="tab" onclick="show('pesanan')">Pesanan</button>
 <button class="tab" onclick="show('produk')">Produk</button>
 <button class="tab" onclick="show('kode')">Kode</button>
-<div id="isi">Memuat...</div>
+<div id="isi">Memuat V9...</div>
 <script>
-const SB='https//pdcyudpmlzbfujslonxs.supabase.co
+window.onerror=function(m){document.getElementById('isi').innerHTML='<p style="color:#f66">ERROR: '+m+'</p>';};
+const SB='https://pdcyudpmlzbfujslonxs.supabase.co';
 const KEY='sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb';
 let PW=sessionStorage.getItem('pw')||prompt('Password admin');
 sessionStorage.setItem('pw',PW);
 let ORDERS=[],PRODUK=[];
 async function rpc(fn,body){
-  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',
+  const c=new AbortController();setTimeout(()=>c.abort(),15000);
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,
     headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
     body:JSON.stringify(body)});
   const t=await r.text();
@@ -35,12 +37,11 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function parseItems(str){
   return String(str||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
     const m=s.match(/^(.*?)\s*\(([^)]+)\)\s*x\s*(\d+)$/i);
-    return m?{nama:m[1].trim(),ukuran:m[2].trim(),qty:+m[3]}
-            :{nama:s,ukuran:'',qty:1};
+    return m?{nama:m[1].trim(),ukuran:m[2].trim(),qty:+m[3]}:{nama:s,ukuran:'',qty:1};
   });
 }
 async function show(tab){
-  const el=document.getElementById('isi');el.innerHTML='Memuat...';
+  const el=document.getElementById('isi');el.innerHTML='Memuat V9...';
   try{
     if(tab==='pesanan')await viewPesanan(el);
     if(tab==='produk')await viewProduk(el);
@@ -68,27 +69,20 @@ async function simpanPesanan(i){
   const status=document.getElementById('st'+i).value.trim();
   const resi=document.getElementById('resi'+i).value.trim();
   try{
-    if(status==='batal'&&o.status!=='batal'){
-      await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
-    }
-    if(status!=='batal'&&o.status==='batal'){
-      await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
-    }
+    if(status==='batal'&&o.status!=='batal')await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
+    if(status!=='batal'&&o.status==='batal')await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
     await rpc('admin_update_pesanan',{p_password:PW,p_id:o.id,p_status:status,p_resi:resi});
     alert('Tersimpan');show('pesanan');
   }catch(e){alert('GAGAL: '+e.message);}
 }
 async function viewProduk(el){
-  const r=await fetch(SB+'/rest/v1/produk?select=*&order=nama',
-    {headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+  const r=await fetch(SB+'/rest/v1/produk?select=*&order=nama',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
   if(!r.ok)throw new Error(await r.text());
   PRODUK=await r.json();
   el.innerHTML=PRODUK.map((p,i)=>{const s=p.stok||{};return `<div class="card">
     <b>${esc(p.nama)}</b> <small>${esc(p.id)}</small>
     <label>Harga</label><input id="harga${i}" type="number" value="${p.harga||0}">
-    <div class="row">${['S','M','L','XL'].map(u=>
-      `<div><label>${u}</label><input id="stok${i}${u}" type="number" value="${s[u]??0}"></div>`).join('')}
-    </div>
+    <div class="row">${['S','M','L','XL'].map(u=>`<div><label>${u}</label><input id="stok${i}${u}" type="number" value="${s[u]??0}"></div>`).join('')}</div>
     <button onclick="simpanProduk(${i})">Simpan</button>
     <button class="merah" onclick="hapusProduk(${i})">Hapus</button>
   </div>`}).join('');
@@ -97,21 +91,20 @@ async function simpanProduk(i){
   const p={...PRODUK[i]};
   p.harga=+document.getElementById('harga'+i).value;
   p.stok={};['S','M','L','XL'].forEach(u=>p.stok[u]=+document.getElementById('stok'+i+u).value);
-  try{await rpc('admin_simpan_produk',{p_password:PW,p_data:p});
-    alert('Tersimpan');show('produk');}
+  try{await rpc('admin_simpan_produk',{p_password:PW,p_data:p});alert('Tersimpan');show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
 async function hapusProduk(i){
   if(!confirm('Hapus '+PRODUK[i].nama+'?'))return;
-  try{await rpc('admin_hapus_produk',{p_password:PW,p_id:String(PRODUK[i].id)});
-    show('produk');}
+  try{await rpc('admin_hapus_produk',{p_password:PW,p_id:String(PRODUK[i].id)});show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
 async function viewKode(el){
   const k=await rpc('admin_lihat_kode',{p_password:PW})||[];
   const n=await rpc('admin_lihat_kode_nomor',{p_password:PW})||[];
-  el.innerHTML='<h3>Kode promo</h3><pre>'+esc(JSON.stringify(k,null,1))+'</pre>'+
-              '<h3>Kode nomor</h3><pre>'+esc(JSON.stringify(n,null,1))+'</pre>';
+  el.innerHTML='<h3>Kode promo</h3><pre>'+esc(JSON.stringify(k,null,1))+'</pre><h3>Kode nomor</h3><pre>'+esc(JSON.stringify(n,null,1))+'</pre>';
 }
 show('pesanan');
-</script></body></html>
+</script>
+</body>
+</html>
