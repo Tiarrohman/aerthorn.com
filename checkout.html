@@ -77,6 +77,10 @@ async function konfirmasi(){
  if(!cart.length)return alert('Keranjang kosong');
  if(!nama||!wa||!alamat)return alert('Isi nama, nomor WhatsApp, dan alamat dulu');
  if(!/^(\+62|62|0)8\d{7,12}$/.test(wa.replace(/[\s-]/g,'')))return alert('Nomor WhatsApp tidak valid');
+
+ /* buka tab SEKARANG, selagi masih dianggap klik user */
+ let tabWA=window.open('about:blank','_blank');
+
  let btn=document.getElementById('btnKonfirmasi');
  btn.disabled=true;btn.textContent='MEMPROSES...';
  localStorage.setItem('aerthorn_alamat',JSON.stringify({nama,wa,alamat}));
@@ -86,7 +90,6 @@ async function konfirmasi(){
  let id=Date.now();
  let pesanan={id,tanggal:new Date().toLocaleString('id-ID'),items:cart,total,bayar:bayar+' · '+k.options[k.selectedIndex].text,status:'Menunggu konfirmasi',nama,wa,alamat,resi:''};
 
- /* simpan ke Supabase biar muncul di admin */
  let masukDatabase=false;
  try{
   let r=await fetch(SB+'/rest/v1/rpc/buat_pesanan',{
@@ -96,9 +99,17 @@ async function konfirmasi(){
   });
   masukDatabase=r.ok;
  }catch(e){masukDatabase=false;}
- if(masukDatabase)fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/kurangi_stok',{method:'POST',headers:{'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Content-Type':'application/json'},body:JSON.stringify({p_items:cart})}).catch(()=>{});
 
- /* cadangan lokal */
+ if(masukDatabase){
+  try{
+   await fetch(SB+'/rest/v1/rpc/kurangi_stok',{
+    method:'POST',
+    headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_items:cart})
+   });
+  }catch(e){}
+ }
+
  let orders=[];try{orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');}catch(e){}
  orders.unshift(pesanan);
  localStorage.setItem('aerthorn_orders',JSON.stringify(orders));
@@ -110,11 +121,14 @@ async function konfirmasi(){
  'Pengiriman: '+k.options[k.selectedIndex].text,
  'Status: PRE-ORDER','Estimasi produksi: 30 hari setelah PO tutup',
  'Pembayaran: '+bayar,'*Total: '+rp(total)+'*'].join('\n');
- localStorage.removeItem('aerthorn_cart');
- if(!masukDatabase)alert('Pesanan tercatat, tapi belum masuk database. Tetap lanjut ke WhatsApp ya.');
- window.open('https://wa.me/6282216648314?text='+encodeURIComponent(pesan));
+
+ if(masukDatabase)localStorage.removeItem('aerthorn_cart');
+ else alert('Pesanan belum masuk database, keranjang tidak dihapus. Tetap lanjut ke WhatsApp ya.');
+
+ let urlWA='https://wa.me/6282216648314?text='+encodeURIComponent(pesan);
  btn.textContent='PESANAN TERKIRIM';
- setTimeout(()=>location.href='index.html',800);
+ if(tabWA&&!tabWA.closed){tabWA.location.href=urlWA;setTimeout(()=>location.href='index.html',800);}
+ else location.href=urlWA;
 }
 if(!cart.length)location.href='cart.html';
 hitung();
@@ -122,12 +136,12 @@ hitung();
 let sesi=null,simpan=null;
 try{sesi=JSON.parse(localStorage.getItem('aerthorn_user')||'null');}catch(e){}
 try{simpan=JSON.parse(localStorage.getItem('aerthorn_alamat')||'null');}catch(e){}
+if(sesi&&sesi.nama)document.getElementById('nama').value=sesi.nama;
 if(simpan){
- document.getElementById('nama').value=simpan.nama||'';
+ if(simpan.nama)document.getElementById('nama').value=simpan.nama;
  document.getElementById('wa').value=simpan.wa||'';
  document.getElementById('alamat').value=simpan.alamat||'';
 }
-if(sesi&&sesi.nama)document.getElementById('nama').value=sesi.nama;
 </script>
 </body>
 </html>
