@@ -102,9 +102,9 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 let lang=localStorage.getItem('aerthorn_lang')||'id';
 let filterAktif='';
 const T={
- id:{home:'BERANDA',shop:'BELANJA',limited:'TERBATAS',contact:'KONTAK',small:'KOLEKSI',title:'BELANJA AERTHORN',sub:'Bukan untuk semua orang. Dibuat untuk yang terpilih.',cari:'CARI PRODUK...',sort:'URUTKAN',all:'SEMUA',men:'PRIA',jacket:'JAKET',pants:'CELANA',women:'WANITA',produk:'PRODUK',tidak:'Produk tidak ditemukan.',featured:'UNGGULAN',murah:'HARGA: RENDAH KE TINGGI',mahal:'HARGA: TINGGI KE RENDAH',nama:'NAMA: A KE Z',pilih:'PILIH UKURAN',reguler:'REGULER',closed:'PO DITUTUP',habis:'KUOTA HABIS',tag:'DIBANGUN UNTUK KEUNGGULAN',
+ id:{home:'BERANDA',shop:'BELANJA',limited:'TERBATAS',contact:'KONTAK',small:'KOLEKSI',title:'BELANJA AERTHORN',sub:'Bukan untuk semua orang. Dibuat untuk yang terpilih.',cari:'CARI PRODUK...',sort:'URUTKAN',all:'SEMUA',men:'PRIA',jacket:'JAKET',pants:'CELANA',women:'WANITA',produk:'PRODUK',tidak:'Produk tidak ditemukan.',featured:'UNGGULAN',murah:'HARGA: RENDAH KE TINGGI',mahal:'HARGA: TINGGI KE RENDAH',nama:'NAMA: A KE Z',pilih:'PILIH UKURAN',reguler:'REGULER',closed:'PO DITUTUP',tag:'DIBANGUN UNTUK KEUNGGULAN',
      koleksi:{'MEN COLLECTION':'KOLEKSI PRIA','WOMEN COLLECTION':'KOLEKSI WANITA','ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL'}},
- en:{home:'HOME',shop:'SHOP',limited:'LIMITED',contact:'CONTACT',small:'THE COLLECTION',title:'SHOP AERTHORN',sub:'Not for everyone. Made for the few.',cari:'SEARCH PRODUCT...',sort:'SORT BY',all:'ALL',men:'MEN',jacket:'JACKET',pants:'PANTS',women:'WOMEN',produk:'PRODUCTS',tidak:'Product not found.',featured:'FEATURED',murah:'PRICE: LOW TO HIGH',mahal:'PRICE: HIGH TO LOW',nama:'NAME: A TO Z',pilih:'CHOOSE SIZE',reguler:'REGULAR',closed:'PO CLOSED',habis:'QUOTA FULL',tag:'BUILT FOR EXCELLENCE',koleksi:{}}
+ en:{home:'HOME',shop:'SHOP',limited:'LIMITED',contact:'CONTACT',small:'THE COLLECTION',title:'SHOP AERTHORN',sub:'Not for everyone. Made for the few.',cari:'SEARCH PRODUCT...',sort:'SORT BY',all:'ALL',men:'MEN',jacket:'JACKET',pants:'PANTS',women:'WOMEN',produk:'PRODUCTS',tidak:'Product not found.',featured:'FEATURED',murah:'PRICE: LOW TO HIGH',mahal:'PRICE: HIGH TO LOW',nama:'NAME: A TO Z',pilih:'CHOOSE SIZE',reguler:'REGULAR',closed:'PO CLOSED',tag:'BUILT FOR EXCELLENCE',koleksi:{}}
 };
 const DESC_EN={
  'Shell jacket tahan angin dan hujan untuk pendakian.':'Windproof and rainproof shell jacket for hiking.',
@@ -164,8 +164,6 @@ function render(){
   const dropTutup=new Date(DROP_TUTUP)<=new Date();
   document.getElementById('productGrid').innerHTML=daftar.map(p=>{
     const limited=PRODUK_LIMITED.includes(p.slug);
-    const totalStok=Object.values(p.stokUkuran||{}).reduce((a,b)=>a+(+b||0),0);
-    const habis=!limited&&totalStok<=0;
     const tutup=dropTutup;
     const desc=lang==='en'?(DESC_EN[p.deskripsi]||p.deskripsi):p.deskripsi;
     return `<div class="product-card">
@@ -178,9 +176,9 @@ function render(){
         <p class="desc">${esc(desc)}</p>
         <div class="size-label">${t.pilih}</div>
         <div class="sizes">${['S','M','L','XL','XXL'].map(u=>
-          `<button class="size-btn" ${!limited&&((p.stokUkuran||{})[u]||0)<=0?'disabled':''} onclick="pilihUkuran(this)">${u}</button>`).join('')}
+          `<button class="size-btn" onclick="pilihUkuran(this)">${u}</button>`).join('')}
         </div>
-        <button class="buy-button" ${(tutup||habis)?'disabled':''} onclick="addToBag(this,'${esc(p.nama)}',${+p.harga||0})">${tutup?t.closed:(habis?t.habis:'ADD TO BAG')}</button>
+        <button class="buy-button" ${tutup?'disabled':''} onclick="addToBag(this,'${esc(p.nama)}',${+p.harga||0})">${tutup?t.closed:'ADD TO BAG'}</button>
       </div>
     </div>`;
   }).join('');
