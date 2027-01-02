@@ -73,8 +73,8 @@ function ubah(i,d){
       if((typeof DROP_TUTUP!=='undefined')&&new Date(DROP_TUTUP)<=new Date()){
         alert(limited?'LIMITED DROP CLOSED':'PO CLOSED');return;
       }
-      const batas=limited?((typeof KUOTA_PO!=='undefined')?KUOTA_PO:100):((p.stokUkuran||{})[String(cart[i].ukuran).trim()]||0);
-      const sudah=cart.filter(x=>x.nama===cart[i].nama&&(limited||x.ukuran===cart[i].ukuran)).reduce((s,x)=>s+(+x.qty||1),0);
+      const batas=(typeof KUOTA_PO!=='undefined')?KUOTA_PO:100;
+      const sudah=cart.filter(x=>x.nama===cart[i].nama).reduce((s,x)=>s+(+x.qty||1),0);
       if(sudah>=batas){alert('Kuota PO tinggal '+batas);return;}
     }
   }
