@@ -9,81 +9,149 @@ body{font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:24px 16p
 label{display:block;margin:16px 0 6px;font-weight:bold;font-size:14px}
 input{width:100%;padding:12px;box-sizing:border-box;border:1px solid #999;border-radius:6px;font-size:15px}
 button{width:100%;padding:16px;margin-top:24px;background:#111;color:#fff;border:0;font-size:16px;letter-spacing:1px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .tukar{text-align:center;margin-top:18px;font-size:14px}
 .tukar a{color:#111;font-weight:bold}
+.kartu{border:1px solid #ccc;border-radius:8px;padding:14px;margin-bottom:12px;line-height:1.6}
 </style>
 </head>
 <body>
-<h1 id="judul">LOGIN</h1>
-
-<div id="boxNama" style="display:none">
-<label>Nama lengkap</label>
-<input id="nama" placeholder="Nama kamu">
-</div>
-
-<label>Email</label>
-<input id="email" type="email" placeholder="email@contoh.com">
-<label>Password</label>
-<div style="position:relative">
-<input id="password" type="password" placeholder="Minimal 6 karakter" style="padding-right:48px">
-<button type="button" id="mata" onclick="lihat()" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;margin:0;padding:8px;background:none;color:#111;font-size:18px">👁</button>
-</div>
-<button id="tombol" onclick="kirim()">LOGIN</button>
-<p class="tukar" id="tukar"></p>
+<div id="isi"></div>
 
 <script>
+const SB='https://pdcyudpmlzbfujslonxs.supabase.co';
+const KEY='sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb';
 let mode='login';
-let users=JSON.parse(localStorage.getItem('aerthorn_users')||'[]');
+
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function sesi(){
+  try{return JSON.parse(localStorage.getItem('aerthorn_sesi')||'null');}catch(e){return null;}
+}
+async function auth(path,body){
+  const r=await fetch(SB+'/auth/v1/'+path,{
+    method:'POST',
+    headers:{apikey:KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.msg||data.message||data.error_description||'Gagal, coba lagi');
+  return data;
+}
+function simpanSesi(data){
+  const user=data.user||{};
+  const nama=(user.user_metadata&&user.user_metadata.nama)||'';
+  localStorage.setItem('aerthorn_sesi',JSON.stringify({
+    access_token:data.access_token,
+    refresh_token:data.refresh_token,
+    email:user.email||'',
+    nama:nama
+  }));
+  localStorage.setItem('aerthorn_user',JSON.stringify({nama:nama,email:user.email||''}));
+}
+function gambar(){
+  const s=sesi();
+  const isi=document.getElementById('isi');
+  if(s&&s.access_token){gambarAkun(s);return;}
+  isi.innerHTML=`
+    <h1>${mode==='login'?'LOGIN':'REGISTER'}</h1>
+    ${mode==='register'?'<label>Nama lengkap</label><input id="nama" placeholder="Nama kamu" autocomplete="name">':''}
+    <label>Email</label>
+    <input id="email" type="email" placeholder="email@contoh.com" autocomplete="email">
+    <label>Password</label>
+    <div style="position:relative">
+      <input id="password" type="password" placeholder="Minimal 6 karakter" autocomplete="${mode==='login'?'current-password':'new-password'}" style="padding-right:48px">
+      <button type="button" id="mata" onclick="lihat()" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;margin:0;padding:8px;background:none;color:#111;font-size:18px">👁</button>
+    </div>
+    <button id="tombol" onclick="kirim()">${mode==='login'?'LOGIN':'BUAT AKUN'}</button>
+    <p class="tukar">${mode==='login'
+      ?'Belum punya akun? <a href="#" onclick="ganti();return false">Register</a>'
+      :'Sudah punya akun? <a href="#" onclick="ganti();return false">Login</a>'}</p>`;
+}
 function lihat(){
- let p=document.getElementById('password');
- p.type=p.type=='password'?'text':'password';
- document.getElementById('mata').innerText=p.type=='password'?'👁':'🙈';
-}function gambar(){
- document.getElementById('judul').innerText=mode=='login'?'LOGIN':'REGISTER';
- document.getElementById('tombol').innerText=mode=='login'?'LOGIN':'BUAT AKUN';
- document.getElementById('boxNama').style.display=mode=='login'?'none':'block';
- document.getElementById('tukar').innerHTML=mode=='login'
-  ?'Belum punya akun? <a href="#" onclick="ganti();return false">Register</a>'
-  :'Sudah punya akun? <a href="#" onclick="ganti();return false">Login</a>';
+  const p=document.getElementById('password');
+  p.type=p.type==='password'?'text':'password';
+  document.getElementById('mata').innerText=p.type==='password'?'👁':'🙈';
 }
-function ganti(){mode=mode=='login'?'register':'login';gambar()}
-function kirim(){
- let nama=document.getElementById('nama').value.trim();
- let email=document.getElementById('email').value.trim().toLowerCase();
- let password=document.getElementById('password').value;
- if(!email||password.length<6)return alert('Isi email dan password minimal 6 karakter');
- if(mode=='register'){
-  if(!nama)return alert('Isi nama dulu');
-  if(users.find(u=>u.email==email))return alert('Email sudah terdaftar, silakan login');
-  users.push({nama,email,password});
-  localStorage.setItem('aerthorn_users',JSON.stringify(users));
-  alert('Akun berhasil dibuat, silakan login');
-  mode='login';gambar();
- }else{
-  let u=users.find(u=>u.email==email&&u.password==password);
-  if(!u)return alert('Email atau password salah');
-  localStorage.setItem('aerthorn_user',JSON.stringify({nama:u.nama,email:u.email}));
-  alert('Halo, '+u.nama);
-  location.href='index.html';
- }
+function ganti(){mode=mode==='login'?'register':'login';gambar();}
+async function kirim(){
+  const namaEl=document.getElementById('nama');
+  const nama=namaEl?namaEl.value.trim():'';
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const password=document.getElementById('password').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Email tidak valid');
+  if(password.length<6)return alert('Password minimal 6 karakter');
+  if(mode==='register'&&!nama)return alert('Isi nama dulu');
+  const btn=document.getElementById('tombol');
+  btn.disabled=true;btn.textContent='MEMPROSES...';
+  try{
+    if(mode==='register'){
+      const data=await auth('signup',{email,password,data:{nama}});
+      if(data.access_token){
+        simpanSesi(data);
+        alert('Akun berhasil dibuat');
+        gambar();
+      }else{
+        alert('Akun dibuat. Cek email kamu buat konfirmasi, lalu login.');
+        mode='login';gambar();
+      }
+    }else{
+      const data=await auth('token?grant_type=password',{email,password});
+      simpanSesi(data);
+      const s=sesi();
+      alert('Halo, '+(s.nama||s.email));
+      location.href='index.html';
+    }
+  }catch(e){
+    alert(e.message);
+    btn.disabled=false;
+    btn.textContent=mode==='login'?'LOGIN':'BUAT AKUN';
+  }
 }
-function maju(id){let a=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');let o=a.find(x=>x.id==id);let t=['Menunggu konfirmasi','Diproses','Dikirim','Selesai'];o.status=t[Math.min(3,t.indexOf(o.status)+1)];localStorage.setItem('aerthorn_orders',JSON.stringify(a));location.reload();}
-let sesi=JSON.parse(localStorage.getItem('aerthorn_user')||'null');
-if(sesi){
- document.body.innerHTML='<h1>HALO, '+sesi.nama.toUpperCase()+'</h1>'
- +'<p>'+sesi.email+'</p>'
- +'<button onclick="location.href=\'index.html\'">LANJUT BELANJA</button>'
- +'<button onclick="localStorage.removeItem(\'aerthorn_user\');location.reload()" style="background:#fff;color:#111;border:1px solid #111">LOGOUT</button>';
-}if(sesi){
- let orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');
- document.body.innerHTML+='<h2 style="margin-top:32px">RIWAYAT PESANAN</h2>'
- +(orders.length?orders.map(o=>'<div style="border:1px solid #ccc;border-radius:8px;padding:14px;margin-bottom:12px">'
- +'<b>'+o.tanggal+'</b><br>'
- +o.items.map(i=>(i.nama||i.name)+' x'+(i.qty||1)).join('<br>')
- +'<br><b>Total: Rp'+o.total.toLocaleString('id-ID')+'</b>'
-+(o.alamat?'<br>'+o.nama+' · '+o.wa+'<br>'+o.alamat:'')+'<br><small>'+['Menunggu konfirmasi','Diproses','Dikirim','Selesai'].map((s,i)=>(i<=['Menunggu konfirmasi','Diproses','Dikirim','Selesai'].indexOf(o.status)?'● ':'○ ')+s).join(' → ')+'</small>' +'<br>'+o.bayar+(o.resi?' · Resi: '+o.resi:'')+' · '+o.status+'</div>').join('')
- :'<p>Belum ada pesanan</p>');
-}gambar();
+function statusBersih(s){
+  s=String(s||'');
+  return /menunggu/i.test(s)?'Menunggu Pembayaran':s;
+}
+function gambarAkun(s){
+  let orders=[];
+  try{orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');}catch(e){}
+  if(!Array.isArray(orders))orders=[];
+  const tahap=['Menunggu Pembayaran','Diproses','Dikirim','Selesai'];
+  document.getElementById('isi').innerHTML=
+    '<h1>HALO, '+esc((s.nama||'').toUpperCase())+'</h1>'
+    +'<p>'+esc(s.email)+'</p>'
+    +'<button onclick="location.href=\'index.html\'">LANJUT BELANJA</button>'
+    +'<button onclick="logout()" style="background:#fff;color:#111;border:1px solid #111">LOGOUT</button>'
+    +'<h2 style="margin-top:32px">RIWAYAT PESANAN</h2>'
+    +(orders.length?orders.map(o=>{
+        const items=Array.isArray(o.items)?o.items:[];
+        const status=statusBersih(o.status);
+        const idx=tahap.indexOf(status);
+        return '<div class="kartu">'
+          +'<b>'+esc(o.tanggal||'')+'</b><br>'
+          +items.map(i=>esc(i.nama||i.name||'')+' ('+esc(i.ukuran||'-')+') x'+(+i.qty||1)).join('<br>')
+          +'<br><b>Total: Rp'+Number(o.total||0).toLocaleString('id-ID')+'</b>'
+          +(o.alamat?'<br>'+esc(o.nama||'')+' · '+esc(o.wa||'')+'<br>'+esc(o.alamat):'')
+          +'<br><small>'+tahap.map((t,i)=>((idx>=0&&i<=idx)?'● ':'○ ')+t).join(' → ')+'</small>'
+          +'<br>'+esc(o.bayar||'')+(o.resi?' · Resi: '+esc(o.resi):'')+' · '+esc(status)
+          +'</div>';
+      }).join('')
+    :'<p>Belum ada pesanan</p>');
+}
+async function logout(){
+  const s=sesi();
+  try{
+    if(s&&s.access_token){
+      await fetch(SB+'/auth/v1/logout',{
+        method:'POST',
+        headers:{apikey:KEY,Authorization:'Bearer '+s.access_token}
+      });
+    }
+  }catch(e){}
+  localStorage.removeItem('aerthorn_sesi');
+  localStorage.removeItem('aerthorn_user');
+  location.reload();
+}
+gambar();
 </script>
 </body>
 </html>
