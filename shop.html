@@ -103,9 +103,15 @@ nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
 <script>
 let lang=localStorage.getItem('aerthorn_lang')||'id';
 let filterAktif='';
-/* ===== PENGATURAN PO, PROMO & SENSOR DARI ADMIN ===== */
+/* ===== PENGATURAN PO, JADWAL, PROMO & SENSOR DARI ADMIN ===== */
 let SET=null,EARLY_TERPAKAI=0;
-function poBuka(){return !!(SET&&SET.po_open);}
+function poBuka(){
+  if(!SET||!SET.po_open)return false;
+  const sekarang=Date.now();
+  if(SET.po_mulai&&sekarang<new Date(SET.po_mulai).getTime())return false;
+  if(SET.po_selesai&&sekarang>=new Date(SET.po_selesai).getTime())return false;
+  return true;
+}
 function diskonBerlaku(){
   let kandidat=[];
   if(SET&&SET.promo_aktif&&+SET.promo_persen>0)
