@@ -53,6 +53,7 @@ nav a:hover{color:#fff}
 .limited small{letter-spacing:5px;color:#aaa}
 .limited h2{font-family:Georgia,serif;font-size:40px;font-weight:normal;margin:25px 0}
 .limited p{color:#aaa;line-height:1.8;margin-bottom:30px}
+#drop-countdown{font-size:34px;font-weight:800;letter-spacing:3px;margin:6px 0 24px;font-variant-numeric:tabular-nums}
 footer{padding:65px 7% 25px;text-align:center}
 .footer-logo{font-size:25px;letter-spacing:8px;margin-bottom:20px}
 footer p{color:#888;font-size:12px;line-height:2}
@@ -140,7 +141,8 @@ body{padding-bottom:70px}
 <small data-en="EXCLUSIVE RELEASE" data-id="RILIS EKSKLUSIF">EXCLUSIVE RELEASE</small>
 <h2 data-en="LIMITED EDITION 001/100" data-id="EDISI TERBATAS 001/100">LIMITED EDITION 001/100</h2>
 <p data-en="Only 100 pieces produced. Every piece carries its own unique identity. Own a piece of the AERTHORN legacy." data-id="Hanya 100 pcs diproduksi. Setiap pcs punya identitas uniknya sendiri. Miliki bagian dari warisan AERTHORN.">Only 100 pieces produced.<br>Every piece carries its own unique identity.<br>Own a piece of the AERTHORN legacy.</p>
-<div id="drop-count" style="font-size:22px;font-weight:800;letter-spacing:2px;margin:18px 0"></div>
+<div id="drop-count" style="font-size:22px;font-weight:800;letter-spacing:2px;margin:18px 0 0"></div>
+<div id="drop-countdown"></div>
 <a href="shop.html" class="button" data-en="DISCOVER THE COLLECTION" data-id="LIHAT KOLEKSINYA">DISCOVER THE COLLECTION</a>
 </section>
 
@@ -169,14 +171,24 @@ body{padding-bottom:70px}
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-/* ===== PENGATURAN PO, JADWAL, PROMO & SENSOR DARI ADMIN ===== */
-let SET=null,EARLY_TERPAKAI=0;
+/* ===== PENGATURAN PO, JADWAL, COUNTDOWN, PROMO & SENSOR ===== */
+let SET=null,EARLY_TERPAKAI=0,statusTerakhir=null;
 function poBuka(){
  if(!SET||!SET.po_open)return false;
  const sekarang=Date.now();
  if(SET.po_mulai&&sekarang<new Date(SET.po_mulai).getTime())return false;
  if(SET.po_selesai&&sekarang>=new Date(SET.po_selesai).getTime())return false;
  return true;
+}
+function sisaWaktu(iso,idLang){
+ let ms=new Date(iso).getTime()-Date.now();
+ if(ms<0)ms=0;
+ const d=Math.floor(ms/86400000);
+ const j=Math.floor(ms%86400000/3600000);
+ const m=Math.floor(ms%3600000/60000);
+ const s=Math.floor(ms%60000/1000);
+ const p2=n=>String(n).padStart(2,"0");
+ return (d>0?d+(idLang?" hari ":" days "):"")+p2(j)+":"+p2(m)+":"+p2(s);
 }
 function teksJadwal(idLang){
  if(!SET||!SET.po_open)return idLang?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
@@ -187,6 +199,18 @@ function teksJadwal(idLang){
   return (idLang?'PO DITUTUP ':'PO CLOSES ')+fmt(SET.po_selesai);
  if(poBuka())return idLang?'PRE-ORDER DIBUKA':'PRE-ORDER OPEN';
  return idLang?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED';
+}
+function updateCountdown(){
+ const idLang=localStorage.getItem('aerthorn_lang')==='id';
+ document.getElementById('drop-count').textContent=SET?teksJadwal(idLang):'';
+ let teks='';
+ if(SET&&SET.po_open){
+  if(SET.po_mulai&&Date.now()<new Date(SET.po_mulai).getTime())teks=sisaWaktu(SET.po_mulai,idLang);
+  else if(poBuka()&&SET.po_selesai)teks=sisaWaktu(SET.po_selesai,idLang);
+ }
+ document.getElementById('drop-countdown').textContent=teks;
+ if(statusTerakhir!==null&&statusTerakhir!==poBuka())renderProduk();
+ statusTerakhir=poBuka();
 }
 function diskonBerlaku(){
  let kandidat=[];
@@ -216,9 +240,7 @@ ${poBuka()&&d.label?'<div class="promo">'+d.label+'</div>':''}
 <a class="buy-button" href="product.html?id=${p.slug}">${poBuka()?'PRE-ORDER OPEN':'COMING SOON'}</a>
 </div>
 </div>`;}).join('');
- const dc=document.getElementById('drop-count');
- const idLang=localStorage.getItem('aerthorn_lang')==='id';
- dc.textContent=SET?teksJadwal(idLang):'';
+ updateCountdown();
 }
 renderProduk();
 fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
@@ -229,6 +251,7 @@ fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_tok
  SET=(d&&d.toko)||{};
  EARLY_TERPAKAI=(d&&+d.early_terpakai)||0;
  renderProduk();
+ setInterval(updateCountdown,1000);
 }).catch(()=>{SET={po_open:false};renderProduk();});
 
 function toggleSearch(){let b=document.getElementById('searchBar');b.style.display=b.style.display==='block'?'none':'block';if(b.style.display==='block')document.getElementById('searchInput').focus();}
