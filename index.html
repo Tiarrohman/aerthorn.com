@@ -42,6 +42,8 @@ nav a:hover{color:#fff}
 .product-info small{color:#999;letter-spacing:2px}
 .product-info h3{margin:12px 0;font-size:17px;font-weight:normal;letter-spacing:1px}
 .price{color:#ccc;font-size:14px;filter:blur(6px)}
+.price s{color:#777;margin-right:6px}
+.promo{color:#f5c518;font-size:12px;font-weight:bold;margin-top:6px}
 .sensor{position:relative;overflow:hidden}
 .sensor img{filter:blur(16px);transform:scale(1.15)}
 .sensor::after{pointer-events:none;content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
@@ -167,24 +169,51 @@ body{padding-bottom:70px}
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-const grid=document.getElementById('productGrid');
-grid.innerHTML=ambilProduk().map(p=>`
+/* ===== PENGATURAN PO, PROMO & SENSOR DARI ADMIN ===== */
+let SET=null,EARLY_TERPAKAI=0;
+function poBuka(){return !!(SET&&SET.po_open);}
+function diskonBerlaku(){
+ let kandidat=[];
+ if(SET&&SET.promo_aktif&&+SET.promo_persen>0)
+  kandidat.push({persen:+SET.promo_persen,label:(SET.promo_nama||"PROMO")+" -"+SET.promo_persen+"%"});
+ if(SET&&SET.early_aktif&&+SET.early_persen>0){
+  let sisa=Math.max(0,(+SET.early_jumlah||0)-EARLY_TERPAKAI);
+  if(sisa>0)kandidat.push({persen:+SET.early_persen,
+   label:"HARGA SPESIAL "+SET.early_jumlah+" PEMBELI PERTAMA -"+SET.early_persen+"% · sisa "+sisa+" slot"});
+ }
+ kandidat.sort((a,b)=>b.persen-a.persen);
+ return kandidat[0]||{persen:0,label:""};
+}
+function renderProduk(){
+ const d=diskonBerlaku();
+ const grid=document.getElementById('productGrid');
+ grid.innerHTML=ambilProduk().map(p=>{
+  const hargaAkhir=Math.round(p.harga*(100-d.persen)/100);
+  return `
 <div class="product-card">
-<a href="product.html?id=${p.slug}"><div class="sensor"><img src="${p.gambar}" alt="${p.nama}"></div></a>
+<a href="product.html?id=${p.slug}"><div class="${poBuka()?'':'sensor'}"><img src="${p.gambar}" alt="${p.nama}"></div></a>
 <div class="product-info">
 <small>${p.koleksi}</small>
 <h3>${p.nama}</h3>
-<div class="price">${formatRupiah(p.harga)}</div>
-<a class="buy-button" href="product.html?id=${p.slug}" data-en="COMING SOON" data-id="SEGERA HADIR">COMING SOON</a>
+<div class="price" style="filter:${poBuka()?'none':'blur(6px)'}">${d.persen>0?'<s>'+formatRupiah(p.harga)+'</s>'+formatRupiah(hargaAkhir):formatRupiah(p.harga)}</div>
+${poBuka()&&d.label?'<div class="promo">'+d.label+'</div>':''}
+<a class="buy-button" href="product.html?id=${p.slug}">${poBuka()?'PRE-ORDER OPEN':'COMING SOON'}</a>
 </div>
-</div>`).join('');
-
-const dc=document.getElementById('drop-count');
-const tickDrop=()=>{let s=Math.floor((new Date(DROP_TUTUP)-Date.now())/1000);
-if(s<=0){dc.textContent=(localStorage.getItem('aerthorn_lang')==='id')?'DROP TERBATAS DITUTUP':'LIMITED DROP CLOSED';return;}
-let h=Math.floor(s/86400),j=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),d=s%60;
-dc.textContent=h+' Hari : '+String(j).padStart(2,'0')+' Jam : '+String(m).padStart(2,'0')+' Menit : '+String(d).padStart(2,'0')+' Detik';};
-tickDrop();setInterval(tickDrop,1000);
+</div>`;}).join('');
+ const dc=document.getElementById('drop-count');
+ const idLang=localStorage.getItem('aerthorn_lang')==='id';
+ dc.textContent=SET?(poBuka()?(idLang?'PRE-ORDER DIBUKA':'PRE-ORDER OPEN'):(idLang?'PRE-ORDER DITUTUP':'PRE-ORDER CLOSED')):'';
+}
+renderProduk();
+fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
+ method:'POST',
+ headers:{'apikey':'sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Authorization':'Bearer sb_publishable_eCaJxdgrFfyDmWZUhlm-Pg_mSOH6rqb','Content-Type':'application/json'},
+ body:'{}'
+}).then(r=>r.json()).then(d=>{
+ SET=(d&&d.toko)||{};
+ EARLY_TERPAKAI=(d&&+d.early_terpakai)||0;
+ renderProduk();
+}).catch(()=>{SET={po_open:false};renderProduk();});
 
 function toggleSearch(){let b=document.getElementById('searchBar');b.style.display=b.style.display==='block'?'none':'block';if(b.style.display==='block')document.getElementById('searchInput').focus();}
 function doSearch(v){let q=(v||document.getElementById('searchInput').value).trim();if(q)location.href='shop.html?q='+encodeURIComponent(q);return false;}
@@ -199,7 +228,7 @@ function terapkanBahasa(){
 function toggleLang(){
  let sekarang=localStorage.getItem('aerthorn_lang')||'en';
  localStorage.setItem('aerthorn_lang',sekarang==='en'?'id':'en');
- terapkanBahasa();tickDrop();
+ terapkanBahasa();renderProduk();
 }
 terapkanBahasa();
 
