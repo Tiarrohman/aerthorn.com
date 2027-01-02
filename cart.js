@@ -52,12 +52,12 @@ function addToBag(btn,nama,harga){
       if(!harga)harga=prod.harga;
       if(!img)img=prod.gambar||'';
       const limited=(typeof PRODUK_LIMITED!=='undefined')&&PRODUK_LIMITED.includes(prod.slug);
-      if(limited&&(typeof DROP_TUTUP!=='undefined')&&new Date(DROP_TUTUP)<=new Date()){
-        alert('LIMITED DROP CLOSED');return;
+      if((typeof DROP_TUTUP!=='undefined')&&new Date(DROP_TUTUP)<=new Date()){
+        alert(limited?'LIMITED DROP CLOSED':'PO CLOSED');return;
       }
       const batas=limited?((typeof KUOTA_PO!=='undefined')?KUOTA_PO:100):((prod.stokUkuran||{})[ukuran]||0);
       const sudah=cart.filter(i=>i.nama===nama&&(limited||i.ukuran===ukuran)).reduce((s,i)=>s+(+i.qty||1),0);
-      if(sudah>=batas){alert((limited?'Kuota PO tinggal ':'Stok tinggal ')+batas);return;}
+      if(sudah>=batas){alert('Kuota PO tinggal '+batas);return;}
     }
   }
   const ada=cart.find(item=>item.nama===nama&&item.ukuran===ukuran);
