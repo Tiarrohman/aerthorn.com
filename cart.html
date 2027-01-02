@@ -13,7 +13,7 @@ nav a{color:#000;text-decoration:none;margin:0 15px;font-size:14px;letter-spacin
 .cart{color:#000;text-decoration:none;font-size:14px;letter-spacing:2px}
 main{max-width:800px;margin:50px auto;padding:0 20px}
 h1{letter-spacing:4px;margin-bottom:30px}
-.item{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid #ddd}
+.item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid #ddd}
 .item h3{letter-spacing:1px;margin-bottom:5px}
 .item p{color:#666;font-size:14px}
 .qty button{width:30px;height:30px;background:#000;color:#fff;border:none;cursor:pointer}
@@ -35,58 +35,57 @@ h1{letter-spacing:4px;margin-bottom:30px}
 <div id="daftar"></div>
 <div id="aksi">
 <div class="total"><span>TOTAL</span><span id="total">Rp 0</span></div>
-<a href="checkout.html" onclick="return cart.length>0||(alert('Keranjang masih kosong'),false)" class="btn" style="display:block;text-align:center;width:100%;margin-bottom:10px;box-sizing:border-box">CHECKOUT</a>
+<a href="checkout.html" onclick="return cart.length>0||(alert('Keranjang masih kosong'),false)" class="btn" style="width:100%;margin-bottom:10px;box-sizing:border-box">CHECKOUT</a>
 <a href="shop.html" class="btn">LANJUT BELANJA</a>
 </div>
 </main>
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-function rupiah(n){return 'Rp '+n.toLocaleString('id-ID');}
+function rupiah(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function tampil(){
-  let box=document.getElementById('daftar');
+  cart=ambilCart();
+  const box=document.getElementById('daftar');
   let total=0;
   document.getElementById('aksi').style.display=cart.length?'block':'none';
-if(cart.length==0){
-box.innerHTML='<p class="kosong">Keranjang masih kosong.</p>';box.innerHTML='<p class="kosong">Keranjang masih kosong.</p><a href="shop.html" class="btn">LIHAT KOLEKSI</a>';
-}else{
+  if(cart.length===0){
+    box.innerHTML='<p class="kosong">Keranjang masih kosong.</p><a href="shop.html" class="btn">LIHAT KOLEKSI</a>';
+  }else{
     box.innerHTML=cart.map(function(item,i){
-      total+=item.harga*item.qty;
-      return '<div class="item"><img src="'+item.img+'" style="width:80px;height:100px;object-fit:cover"><div><h3>'+item.nama+'</h3><p>Ukuran: '+item.ukuran+'</p><p>'+rupiah(item.harga)+'</p><button class="hapus" onclick="hapus('+i+')">Hapus</button></div><div class="qty"><button onclick="ubah('+i+',-1)">-</button><span>'+item.qty+'</span><button onclick="ubah('+i+',1)">+</button></div></div>';
+      total+=(+item.harga||0)*(+item.qty||1);
+      return '<div class="item">'+(item.img?'<img src="'+esc(item.img)+'" style="width:80px;height:100px;object-fit:cover">':'')+
+      '<div style="flex:1"><h3>'+esc(item.nama)+'</h3><p>Ukuran: '+esc(item.ukuran)+'</p><p>'+rupiah(item.harga)+'</p>'+
+      '<button class="hapus" onclick="hapus('+i+')">Hapus</button></div>'+
+      '<div class="qty"><button onclick="ubah('+i+',-1)">-</button><span>'+item.qty+'</span><button onclick="ubah('+i+',1)">+</button></div></div>';
     }).join('');
   }
   document.getElementById('total').innerText=rupiah(total);
   updateBag();
 }
 function ubah(i,d){
+  cart=ambilCart();
+  if(!cart[i])return;
   if(d>0){
-let p=ambilProduk().find(x=>x.nama===cart[i].nama);
-let total=cart.filter(x=>x.nama===cart[i].nama&&x.ukuran===cart[i].ukuran).reduce((s,x)=>s+x.qty,0);
-let sisa=p?(p.stokUkuran[cart[i].ukuran.trim()]||0):0;
-if(p&&total>=sisa){alert("Stok tinggal "+sisa);return;}
-}
-  cart[i].qty+=d;
-  if(cart[i].qty<1){cart.splice(i,1);}
+    const p=ambilProduk().find(x=>x.nama===cart[i].nama);
+    if(p){
+      const limited=(typeof PRODUK_LIMITED!=='undefined')&&PRODUK_LIMITED.includes(p.slug);
+      if(limited&&(typeof DROP_TUTUP!=='undefined')&&new Date(DROP_TUTUP)<=new Date()){
+        alert('LIMITED DROP CLOSED');return;
+      }
+      const batas=limited?((typeof KUOTA_PO!=='undefined')?KUOTA_PO:100):((p.stokUkuran||{})[String(cart[i].ukuran).trim()]||0);
+      const sudah=cart.filter(x=>x.nama===cart[i].nama&&(limited||x.ukuran===cart[i].ukuran)).reduce((s,x)=>s+(+x.qty||1),0);
+      if(sudah>=batas){alert((limited?'Kuota PO tinggal ':'Stok tinggal ')+batas);return;}
+    }
+  }
+  cart[i].qty=(+cart[i].qty||1)+d;
+  if(cart[i].qty<1)cart.splice(i,1);
   simpanCart();tampil();
 }
-function hapus(i){cart.splice(i,1);simpanCart();tampil();}
-function checkout(){
-  if(cart.length===0){alert('Keranjang masih kosong');return;}
-  let pesan='Halo AERTHORN, saya mau order:\n\n';
-  let total=0;
-  cart.forEach(function(item){
-    pesan+='- '+item.nama+' (Ukuran '+item.ukuran+') x'+item.qty+' = '+rupiah(item.harga*item.qty)+'\n';
-    total+=item.harga*item.qty;
-  });
-  pesan+='\n\nTotal: '+rupiah(total);
-  let orders=JSON.parse(localStorage.getItem('aerthorn_orders')||'[]');orders.unshift({id:Date.now(),tanggal:new Date().toLocaleString('id-ID'),items:cart,total:total,bayar:'WhatsApp',status:'Menunggu konfirmasi'});localStorage.setItem('aerthorn_orders',JSON.stringify(orders));
-  window.open('https://wa.me/6282216648314?text='+encodeURIComponent(pesan),'_blank');
-let daftar=ambilProduk();
-cart.forEach(function(item){
-let p=daftar.find(function(x){return x.nama===item.nama;});
-if(p){let u=item.ukuran.trim();p.stokUkuran[u]=Math.max(0,(p.stokUkuran[u]||0)-item.qty);}});
-simpanProduk(daftar);
-  cart=[];simpanCart();tampil();
+function hapus(i){
+  cart=ambilCart();
+  cart.splice(i,1);
+  simpanCart();tampil();
 }
 tampil();
 </script>
