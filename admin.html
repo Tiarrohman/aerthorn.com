@@ -72,36 +72,7 @@ async function viewPesanan(el){
   <div id="list"></div>`;
   renderPesanan();
 }
-
-async function simpanPesanan(i){
-  const o=ORDERS[i],status=document.getElementById('st'+i).value,resi=document.getElementById('resi'+i).value.trim();
-  try{
-    if(batal(status)&&!batal(o.status))await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
-    if(!batal(status)&&batal(o.status))await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
-    await rpc('admin_update_pesanan',{p_password:PW,p_id:o.id,p_status:status,p_resi:resi});
-    alert('Tersimpan');show('pesanan');
-  }catch(e){alert('GAGAL: '+e.message);}
-}
-function formProduk(p,i){
-  const s=p.stok||{};
-  return `<div class="card">
-    <label>ID</label><input id="pid${i}" value="${esc(p.id||'')}">
-    <label>Nama</label><input id="pnama${i}" value="${esc(p.nama||'')}">
-    <label>Harga</label><input id="pharga${i}" type="number" value="${p.harga||0}">
-    <label>Kategori</label><input id="pkat${i}" value="${esc(p.kategori||'')}">
-    <label>Gambar (URL)</label><input id="pgambar${i}" value="${esc(p.gambar||p.image||'')}">
-    <label>Deskripsi</label><textarea id="pdesk${i}">${esc(p.deskripsi||'')}</textarea>
-    <div class="row">${['S','M','L','XL'].map(u=>`<div><label>Stok ${u}</label><input id="pstok${i}${u}" type="number" value="${s[u]??0}"></div>`).join('')}</div>
-    <button onclick="simpanProduk(${i})">Simpan</button>
-    ${i>=0?`<button class="merah" onclick="hapusProduk(${i})">Hapus</button>`:''}
-  </div>`;
-}
-async function viewProduk(el){
-  PRODUK=await rpc('ambil_produk',{})||[];
-  el.innerHTML='<h3>Tambah produk baru</h3>'+formProduk({},-1)+'<h3>Produk ada</h3>'+
-    PRODUK.map((p,i)=>formProduk(p,i)).join('');
-}
-  function statusBersih(s){
+function statusBersih(s){
   s=String(s||'');
   return /menunggu/i.test(s)?'Menunggu Pembayaran':s;
 }
@@ -133,16 +104,51 @@ function renderPesanan(){
     <small>Dibatalkan = stok balik, batal dibatalin = stok kepotong lagi</small>
   </div>`;}).join('')||'Tidak ada pesanan';
 }
+async function simpanPesanan(i){
+  const o=ORDERS[i],status=document.getElementById('st'+i).value,resi=document.getElementById('resi'+i).value.trim();
+  try{
+    if(batal(status)&&!batal(o.status))await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
+    if(!batal(status)&&batal(o.status))await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
+    await rpc('admin_update_pesanan',{p_password:PW,p_id:o.id,p_status:status,p_resi:resi});
+    alert('Tersimpan');show('pesanan');
+  }catch(e){alert('GAGAL: '+e.message);}
+}
+function formProduk(p,i){
+  const s=p.stokUkuran||p.stok||{};
+  const total=['S','M','L','XL','XXL'].reduce((a,u)=>a+(+s[u]||0),0);
+  return `<div class="card">
+    <label>ID</label><input id="pid${i}" value="${esc(p.id||'')}">
+    <label>Slug</label><input id="pslug${i}" value="${esc(p.slug||'')}">
+    <label>Nama</label><input id="pnama${i}" value="${esc(p.nama||'')}">
+    <label>Harga</label><input id="pharga${i}" type="number" value="${p.harga||0}">
+    <label>Koleksi</label><input id="pkat${i}" value="${esc(p.koleksi||p.kategori||'')}">
+    <label>Gambar (URL)</label><input id="pgambar${i}" value="${esc(p.gambar||p.image||'')}">
+    <label>Deskripsi</label><textarea id="pdesk${i}">${esc(p.deskripsi||'')}</textarea>
+    <div class="row">${['S','M','L','XL','XXL'].map(u=>`<div><label>Stok ${u}</label><input id="pstok${i}${u}" type="number" value="${s[u]??0}"></div>`).join('')}</div>
+    <small>Total stok semua ukuran: <b>${total}</b>${['men','women'].includes(p.slug)?' / 100 pcs limited':''}</small><br>
+    <button onclick="simpanProduk(${i})">Simpan</button>
+    ${i>=0?`<button class="merah" onclick="hapusProduk(${i})">Hapus</button>`:''}
+  </div>`;
+}
+async function viewProduk(el){
+  PRODUK=await rpc('ambil_produk',{})||[];
+  el.innerHTML='<h3>Tambah produk baru</h3>'+formProduk({},-1)+'<h3>Produk ada</h3>'+
+    PRODUK.map((p,i)=>formProduk(p,i)).join('');
+}
 async function simpanProduk(i){
   const p=i>=0?{...PRODUK[i]}:{};
   p.id=document.getElementById('pid'+i).value.trim();
+  p.slug=document.getElementById('pslug'+i).value.trim();
   p.nama=document.getElementById('pnama'+i).value.trim();
   p.harga=+document.getElementById('pharga'+i).value;
-  p.kategori=document.getElementById('pkat'+i).value.trim();
+  p.koleksi=document.getElementById('pkat'+i).value.trim();
   p.gambar=document.getElementById('pgambar'+i).value.trim();
   p.deskripsi=document.getElementById('pdesk'+i).value.trim();
-  p.stok={};['S','M','L','XL'].forEach(u=>p.stok[u]=+document.getElementById('pstok'+i+u).value);
+  p.stokUkuran={};['S','M','L','XL','XXL'].forEach(u=>p.stokUkuran[u]=+document.getElementById('pstok'+i+u).value);
+  delete p.kategori;delete p.stok;
   if(!p.id||!p.nama)return alert('ID dan nama wajib diisi');
+  const total=Object.values(p.stokUkuran).reduce((a,b)=>a+b,0);
+  if(['men','women'].includes(p.slug)&&total>100)return alert('Total semua ukuran melebihi 100 pcs limited');
   try{await rpc('admin_simpan_produk',{p_password:PW,p_produk:p});alert('Tersimpan');show('produk');}
   catch(e){alert('GAGAL: '+e.message);}
 }
@@ -216,7 +222,7 @@ function lembarQR(){
   const list=semuaKode();
   if(!list.length)return alert('Belum ada kode');
   const w=window.open('','_blank');
-    w.document.write('<html><body style="font-family:sans-serif">'+list.map(k=>{
+  w.document.write('<html><body style="font-family:sans-serif">'+list.map(k=>{
     const url=location.origin+'/verifikasi.html?kode='+encodeURIComponent(k.kode);
     return `<div style="display:inline-block;text-align:center;margin:10px"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}"><br><b>${esc(k.kode)}</b><br>${esc(k.produk||'')}</div>`;
   }).join('')+'</body></html>');
