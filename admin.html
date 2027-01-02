@@ -34,8 +34,17 @@ async function rpc(fn,body){
 }
 const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function parseItems(str){
-  return String(str||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
+function fmtItems(it){
+  if(typeof it==='string')return it;
+  const a=Array.isArray(it)?it:[it];
+  return a.map(x=>`${x.nama||x.name||''} (${x.ukuran||x.size||''}) x${x.qty||x.jumlah||1}`).join(', ');
+}
+function parseItems(it){
+  if(typeof it!=='string'){
+    const a=Array.isArray(it)?it:[it];
+    return a.map(x=>({nama:x.nama||x.name||'',ukuran:x.ukuran||x.size||'',qty:+(x.qty||x.jumlah||1)}));
+  }
+  return it.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
     const m=s.match(/^(.*?)\s*\(([^)]+)\)\s*x\s*(\d+)$/i);
     return m?{nama:m[1].trim(),ukuran:m[2].trim(),qty:+m[3]}:{nama:s,ukuran:'',qty:1};
   });
@@ -52,7 +61,7 @@ async function viewPesanan(el){
   ORDERS=await rpc('admin_lihat_pesanan',{p_password:PW})||[];
   el.innerHTML=ORDERS.map((o,i)=>`<div class="card">
     <b>#${o.id} ${esc(o.nama)}</b> <small>${esc(o.created_at||'')}</small><br>
-    ${esc(o.items)}<br>
+    {esc(fmtItems(o.items))}<br>
     Total: <b>${rp(o.total)}</b> (ongkir ${rp(o.ongkir)})<br>
     <small>${esc(o.alamat||'')} ${esc(o.kota||'')} ${esc(o.kode_pos||'')}<br>
     WA: ${esc(o.wa||o.telepon||'')} | Kurir: ${esc(o.kurir||'')} ${esc(o.layanan||'')}</small>
@@ -69,8 +78,9 @@ async function simpanPesanan(i){
   const status=document.getElementById('st'+i).value.trim();
   const resi=document.getElementById('resi'+i).value.trim();
   try{
-    if(status==='batal'&&o.status!=='batal')await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
-    if(status!=='batal'&&o.status==='batal')await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
+    const batal=s=>String(s||'').toLowerCase().includes('batal');
+if(batal(status)&&!batal(o.status))await rpc('kembalikan_stok',{p_password:PW,p_items:parseItems(o.items)});
+if(!batal(status)&&batal(o.status))await rpc('kurangi_stok',{p_password:PW,p_items:parseItems(o.items)});
     await rpc('admin_update_pesanan',{p_password:PW,p_id:o.id,p_status:status,p_resi:resi});
     alert('Tersimpan');show('pesanan');
   }catch(e){alert('GAGAL: '+e.message);}
