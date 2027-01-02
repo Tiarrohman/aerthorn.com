@@ -5,326 +5,190 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHOP | AERTHORN</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#080808; color:#fff; font-family:Arial,sans-serif; }
-a { color:inherit; text-decoration:none; }
-header { background:#080808; border-bottom:1px solid #292929; padding:22px 7%; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-.logo { font-size:25px; letter-spacing:8px; }
-nav { display:flex; gap:30px; }
-nav a { font-size:11px; letter-spacing:2px; color:#ccc; }
-nav a:hover, nav a.active { color:#fff; }
-.cart { border:1px solid #555; padding:10px 16px; font-size:12px; }
-.shop-head { text-align:center; padding:70px 20px 10px; }
-.shop-head small { color:#999; letter-spacing:4px; }
-.shop-head h1 { font-family:Georgia,serif; font-weight:normal; letter-spacing:5px; font-size:38px; margin:18px 0; }
-.shop-head p { color:#999; font-size:13px; line-height:1.8; }
-.products { padding:45px 7% 100px; }
-.product-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:25px; }
-.product-card { background:#111; padding-bottom:22px; }
-.product-card img { width:100%; height:390px; object-fit:cover; display:block; background:#222; }
-.product-info { padding:20px; }
-.product-info small { color:#999; letter-spacing:2px; }
-.product-info h3 { margin:12px 0; font-size:17px; font-weight:normal; letter-spacing:1px; }
-.price { color:#ccc; font-size:14px; }
-/* SENSOR SEBELUM PO - hapus blok ini pas open PO */
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{background:#080808;border-bottom:1px solid #292929;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.logo{font-size:25px;letter-spacing:8px}
+nav{display:flex;gap:30px}
+nav a{font-size:11px;letter-spacing:2px;color:#ccc}
+nav a:hover,nav a.active{color:#fff}
+.cart{border:1px solid #555;padding:10px 16px;font-size:12px}
+.lang{background:#111;color:#fff;padding:6px 10px;border:1px solid #444;font-size:13px;letter-spacing:1px;cursor:pointer}
+.shop-head{text-align:center;padding:70px 20px 10px}
+.shop-head small{color:#999;letter-spacing:4px}
+.shop-head h1{font-family:Georgia,serif;font-weight:normal;letter-spacing:5px;font-size:38px;margin:18px 0}
+.shop-head p{color:#999;font-size:13px;line-height:1.8}
+.products{padding:45px 7% 100px}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.product-card{background:#111;padding-bottom:22px}
+.product-card img{width:100%;height:390px;object-fit:cover;display:block;background:#222;cursor:pointer}
+.product-info{padding:20px}
+.product-info small{color:#999;letter-spacing:2px}
+.product-info h3{margin:12px 0;font-size:17px;font-weight:normal;letter-spacing:1px;cursor:pointer}
+.price{color:#ccc;font-size:14px;filter:blur(6px)}
 .sensor{position:relative;overflow:hidden}
 .sensor img{filter:blur(16px);transform:scale(1.15)}
 .sensor::after{pointer-events:none;content:"";position:absolute;inset:0;background:url('logo.png') center/45% no-repeat;opacity:.85}
-.price{filter:blur(6px)}
-.desc { color:#888; font-size:12px; line-height:1.7; margin-top:10px; }
-.size-label { color:#999; font-size:10px; letter-spacing:2px; margin:18px 0 8px; }
-.sizes { display:flex; gap:8px; }
-.size-btn { background:transparent; color:#ccc; border:1px solid #444; padding:8px 0; flex:1; font-size:11px; cursor:pointer; }
-.size-btn:hover { border-color:#fff; color:#fff; }
-.size-btn.selected { background:#fff; color:#000; border-color:#fff; }
-.buy-button { display:block; width:100%; margin-top:18px; padding:13px; text-align:center; background:transparent; color:#fff; border:1px solid #666; font-size:11px; letter-spacing:2px; cursor:pointer; }
-.buy-button:hover { background:#fff; color:#000; }
-footer { padding:50px 7% 25px; text-align:center; border-top:1px solid #292929; }
-.footer-logo { font-size:22px; letter-spacing:8px; margin-bottom:15px; }
-footer p { color:#888; font-size:12px; line-height:2; }
+.desc{color:#888;font-size:12px;line-height:1.7;margin-top:10px}
+.label{font-size:11px;font-weight:800;letter-spacing:1px;margin:6px 0}
+.size-label{color:#999;font-size:10px;letter-spacing:2px;margin:18px 0 8px}
+.sizes{display:flex;gap:8px}
+.size-btn{background:transparent;color:#ccc;border:1px solid #444;padding:8px 10px;font-size:11px;cursor:pointer}
+.sizes .size-btn{flex:1;padding:8px 0}
+.size-btn:hover{border-color:#fff;color:#fff}
+.size-btn.selected{background:#fff;color:#000;border-color:#fff}
+.size-btn:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.filter-btn.aktif{background:#e8e8e8;color:#000}
+.buy-button{display:block;width:100%;margin-top:18px;padding:13px;text-align:center;background:transparent;color:#fff;border:1px solid #666;font-size:11px;letter-spacing:2px;cursor:pointer}
+.buy-button:hover:not(:disabled){background:#fff;color:#000}
+.buy-button:disabled{opacity:.5;cursor:not-allowed}
+footer{padding:50px 7% 25px;text-align:center;border-top:1px solid #292929}
+.footer-logo{font-size:22px;letter-spacing:8px;margin-bottom:15px}
+footer p{color:#888;font-size:12px;line-height:2}
 @media(max-width:768px){
-  header { padding:18px 5%; flex-wrap:wrap; gap:15px; }
-  nav { order:3; width:100%; justify-content:center; gap:15px; flex-wrap:wrap; }
-  .logo { font-size:19px; }
-  .product-grid { grid-template-columns:repeat(2,1fr); gap:12px; }
-  .product-card img { height:230px; }
-  .product-info { padding:12px; }
+header{padding:18px 5%;flex-wrap:wrap;gap:15px}
+nav{order:3;width:100%;justify-content:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:19px}
+.product-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.product-card img{height:230px}
+.product-info{padding:12px}
 }
-@media(max-width:380px){ .product-grid { grid-template-columns:1fr; } }
+@media(max-width:380px){.product-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">AERTHORN</div>
-  <nav>
-    <a href="index.html">HOME</a>
-    <a href="shop.html" class="active">SHOP</a>
-    <a href="index.html#limited">LIMITED</a>
-    <a href="index.html#footer">CONTACT</a>
-  </nav>
-<a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a></header>
+<div class="logo">AERTHORN</div>
+<nav>
+<a href="index.html" id="nav-home">HOME</a>
+<a href="shop.html" class="active" id="nav-shop">SHOP</a>
+<a href="index.html#limited" id="nav-limited">LIMITED</a>
+<a href="index.html#footer" id="nav-contact">CONTACT</a>
+</nav>
+<button class="lang" id="langBtn" onclick="gantiBahasa()">ID</button>
+<a href="cart.html" class="cart">BAG (<span id="cart-count">0</span>)</a>
+</header>
 
 <section class="shop-head">
-  <small>THE COLLECTION</small>
-  <h1>SHOP AERTHORN</h1>
-  <p>Not for everyone. Made for the few.</p>
+<small id="head-small">THE COLLECTION</small>
+<h1 id="head-title">SHOP AERTHORN</h1>
+<p id="head-sub">Not for everyone. Made for the few.</p>
 </section>
 
 <section class="products">
-    <div style="max-width:500px;margin:0 auto 35px;padding:0 20px">
-<input type="text" placeholder="SEARCH PRODUCT..." oninput="cariProduk(this.value)" style="width:100%;background:#111;border:1px solid #444;color:#fff;padding:14px 18px;font-size:12px;letter-spacing:2px;outline:none">
-<div style="text-align:center;margin:16px 0"><button class="size-btn filter-btn" onclick="filterKategori(this,'')">ALL</button> <button class="size-btn filter-btn" onclick="filterKategori(this,' men')">MEN</button> <button class="size-btn filter-btn" onclick="filterKategori(this,'jacket')">JACKET</button> <button class="size-btn filter-btn" onclick="filterKategori(this,'pants')">PANTS</button> <button class="size-btn filter-btn" onclick="filterKategori(this,'women')">WOMEN</button></div><p id="jumlah-produk" style="text-align:center;letter-spacing:3px;font-size:11px;color:#999;margin:0 0 20px">3 PRODUCTS</p><p id="tidak-ada" style="display:none;text-align:center;color:#888;margin-top:25px;font-size:13px">Produk tidak ditemukan.</p><div style="text-align:center;margin:14px 0"><span style="font-size:11px;letter-spacing:2px;margin-right:10px">SORT BY</span><select onchange="urutProduk(this.value)" style="background:#000;color:#fff;border:1px solid #555;padding:8px 12px;letter-spacing:2px;font-size:11px"><option value="featured">FEATURED</option><option value="murah">PRICE: LOW TO HIGH</option><option value="mahal">PRICE: HIGH TO LOW</option><option value="nama">NAME: A TO Z</option></select></div>
+<div style="max-width:500px;margin:0 auto 35px;padding:0 20px">
+<input id="cari" type="text" placeholder="SEARCH PRODUCT..." oninput="render()" style="width:100%;background:#111;border:1px solid #444;color:#fff;padding:14px 18px;font-size:12px;letter-spacing:2px;outline:none">
+<div style="text-align:center;margin:16px 0" id="filterBox"></div>
+<p id="jumlah-produk" style="text-align:center;letter-spacing:3px;font-size:11px;color:#999;margin:0 0 20px"></p>
+<p id="tidak-ada" style="display:none;text-align:center;color:#888;margin-top:25px;font-size:13px"></p>
+<div style="text-align:center;margin:14px 0">
+<span id="sort-label" style="font-size:11px;letter-spacing:2px;margin-right:10px">SORT BY</span>
+<select id="urut" onchange="render()" style="background:#000;color:#fff;border:1px solid #555;padding:8px 12px;letter-spacing:2px;font-size:11px"></select>
 </div>
-<div class="product-grid" id="productGrid">
-
-  </div>
+</div>
+<div class="product-grid" id="productGrid"></div>
 </section>
 
 <footer>
-  <div class="footer-logo">AERTHORN</div>
-  <p>BUILT FOR EXCELLENCE</p>
-  <p>© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
+<div class="footer-logo">AERTHORN</div>
+<p id="foot-tag">BUILT FOR EXCELLENCE</p>
+<p>© 2026 AERTHORN. ALL RIGHTS RESERVED.</p>
 </footer>
 
 <script src="cart.js"></script>
 <script src="products.js"></script>
 <script>
-  const grid = document.getElementById('productGrid');
-  grid.innerHTML = ambilProduk().map(p => `
-    <div class="product-card">
-<div class="sensor"><img src="${p.gambar}" alt="${p.nama}" onclick="location.href='product.html?id=${p.slug}'"></div>       <div class="product-info">
-        <small>${p.koleksi}</small>
-        <div style="font-size:11px;font-weight:800;letter-spacing:1px;margin:6px 0">${PRODUK_LIMITED.includes(p.slug)?'LIMITED DROP · PRE-ORDER':'PRE-ORDER'}</div>
-        <h3 onclick="location.href='product.html?id=${p.slug}'">${p.nama}</h3>
+let lang=localStorage.getItem('aerthorn_lang')||'id';
+let filterAktif='';
+const T={
+ id:{home:'BERANDA',shop:'BELANJA',limited:'TERBATAS',contact:'KONTAK',small:'KOLEKSI',title:'BELANJA AERTHORN',sub:'Bukan untuk semua orang. Dibuat untuk yang terpilih.',cari:'CARI PRODUK...',sort:'URUTKAN',all:'SEMUA',men:'PRIA',jacket:'JAKET',pants:'CELANA',women:'WANITA',produk:'PRODUK',tidak:'Produk tidak ditemukan.',featured:'UNGGULAN',murah:'HARGA: RENDAH KE TINGGI',mahal:'HARGA: TINGGI KE RENDAH',nama:'NAMA: A KE Z',pilih:'PILIH UKURAN',reguler:'REGULER',closed:'PO DITUTUP',habis:'KUOTA HABIS',tag:'DIBANGUN UNTUK KEUNGGULAN',
+     koleksi:{'MEN COLLECTION':'KOLEKSI PRIA','WOMEN COLLECTION':'KOLEKSI WANITA','ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL'}},
+ en:{home:'HOME',shop:'SHOP',limited:'LIMITED',contact:'CONTACT',small:'THE COLLECTION',title:'SHOP AERTHORN',sub:'Not for everyone. Made for the few.',cari:'SEARCH PRODUCT...',sort:'SORT BY',all:'ALL',men:'MEN',jacket:'JACKET',pants:'PANTS',women:'WOMEN',produk:'PRODUCTS',tidak:'Product not found.',featured:'FEATURED',murah:'PRICE: LOW TO HIGH',mahal:'PRICE: HIGH TO LOW',nama:'NAME: A TO Z',pilih:'CHOOSE SIZE',reguler:'REGULAR',closed:'PO CLOSED',habis:'QUOTA FULL',tag:'BUILT FOR EXCELLENCE',koleksi:{}}
+};
+const DESC_EN={
+ 'Shell jacket tahan angin dan hujan untuk pendakian.':'Windproof and rainproof shell jacket for hiking.',
+ 'Shell jacket ringan dengan potongan khusus perempuan.':'Lightweight shell jacket with a women-specific cut.',
+ 'Celana outdoor ringan, bebas bergerak di segala medan.':'Lightweight outdoor pants, free to move on any terrain.'
+};
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function gantiBahasa(){
+  lang=lang==='id'?'en':'id';
+  localStorage.setItem('aerthorn_lang',lang);
+  render();
+}
+function setFilter(kata){
+  filterAktif=kata;
+  document.getElementById('cari').value='';
+  render();
+}
+function kunciCari(p){
+  const limited=PRODUK_LIMITED.includes(p.slug);
+  return [p.nama,p.koleksi,p.slug,limited?'jacket jaket limited':'pants celana reguler'].join(' ').toLowerCase();
+}
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.getElementById('langBtn').textContent=lang==='id'?'EN':'ID';
+  document.getElementById('nav-home').textContent=t.home;
+  document.getElementById('nav-shop').textContent=t.shop;
+  document.getElementById('nav-limited').textContent=t.limited;
+  document.getElementById('nav-contact').textContent=t.contact;
+  document.getElementById('head-small').textContent=t.small;
+  document.getElementById('head-title').textContent=t.title;
+  document.getElementById('head-sub').textContent=t.sub;
+  document.getElementById('cari').placeholder=t.cari;
+  document.getElementById('sort-label').textContent=t.sort;
+  document.getElementById('tidak-ada').textContent=t.tidak;
+  document.getElementById('foot-tag').textContent=t.tag;
+  const filters=[['',t.all],['men collection',t.men],['jacket',t.jacket],['pants',t.pants],['women',t.women]];
+  document.getElementById('filterBox').innerHTML=filters.map(([k,label])=>
+    `<button class="size-btn filter-btn ${filterAktif===k?'aktif':''}" onclick="setFilter('${k}')">${label}</button>`).join(' ');
+  const urut=document.getElementById('urut');
+  const nilaiUrut=urut.value||'featured';
+  urut.innerHTML=[['featured',t.featured],['murah',t.murah],['mahal',t.mahal],['nama',t.nama]]
+    .map(([v,label])=>`<option value="${v}">${label}</option>`).join('');
+  urut.value=nilaiUrut;
+
+  const kata=(document.getElementById('cari').value||'').toLowerCase().trim()
+    .replace('jaket','jacket').replace('celana','pants');
+  let daftar=ambilProduk().map((p,i)=>({...p,_i:i}))
+    .filter(p=>(!filterAktif||kunciCari(p).includes(filterAktif))&&(!kata||kunciCari(p).includes(kata)));
+  if(nilaiUrut==='murah')daftar.sort((a,b)=>a.harga-b.harga);
+  if(nilaiUrut==='mahal')daftar.sort((a,b)=>b.harga-a.harga);
+  if(nilaiUrut==='nama')daftar.sort((a,b)=>a.nama.localeCompare(b.nama));
+  if(nilaiUrut==='featured')daftar.sort((a,b)=>a._i-b._i);
+
+  document.getElementById('jumlah-produk').textContent=daftar.length+' '+t.produk;
+  document.getElementById('tidak-ada').style.display=daftar.length?'none':'block';
+  const dropTutup=new Date(DROP_TUTUP)<=new Date();
+  document.getElementById('productGrid').innerHTML=daftar.map(p=>{
+    const limited=PRODUK_LIMITED.includes(p.slug);
+    const totalStok=Object.values(p.stokUkuran||{}).reduce((a,b)=>a+(+b||0),0);
+    const habis=!limited&&totalStok<=0;
+    const tutup=dropTutup;
+    const desc=lang==='en'?(DESC_EN[p.deskripsi]||p.deskripsi):p.deskripsi;
+    return `<div class="product-card">
+      <div class="sensor"><img src="${esc(p.gambar)}" alt="${esc(p.nama)}" onclick="location.href='product.html?id=${esc(p.slug)}'"></div>
+      <div class="product-info">
+        <small>${esc(t.koleksi[p.koleksi]||p.koleksi)}</small>
+        <div class="label">${limited?'LIMITED DROP · PRE-ORDER':t.reguler+' · PRE-ORDER'}</div>
+        <h3 onclick="location.href='product.html?id=${esc(p.slug)}'">${esc(p.nama)}</h3>
         <div class="price">${formatRupiah(p.harga)}</div>
-        <p class="desc">${p.deskripsi}</p>
-        <div class="size-label">PILIH UKURAN</div>
-        <div class="sizes">
-          <button class="size-btn" onclick="pilihUkuran(this)">S</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">M</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">L</button>
-          <button class="size-btn" onclick="pilihUkuran(this)">XL</button>
+        <p class="desc">${esc(desc)}</p>
+        <div class="size-label">${t.pilih}</div>
+        <div class="sizes">${['S','M','L','XL','XXL'].map(u=>
+          `<button class="size-btn" ${!limited&&((p.stokUkuran||{})[u]||0)<=0?'disabled':''} onclick="pilihUkuran(this)">${u}</button>`).join('')}
         </div>
-       <button class="buy-button" ${(p.stok<=0||(PRODUK_LIMITED.includes(p.slug)&&Date.now()>new Date(DROP_TUTUP)))?'disabled':''} onclick="addToBag(this,'${p.nama}',${p.harga})">${p.stok<=0?'KUOTA HABIS':(PRODUK_LIMITED.includes(p.slug)&&Date.now()>new Date(DROP_TUTUP)?'DROP CLOSED':'ADD TO BAG')}</button>
+        <button class="buy-button" ${(tutup||habis)?'disabled':''} onclick="addToBag(this,'${esc(p.nama)}',${+p.harga||0})">${tutup?t.closed:(habis?t.habis:'ADD TO BAG')}</button>
       </div>
-    </div>
-  `).join('');
-</script>
-<script>
-[...document.getElementById('productGrid').children].forEach((k,i)=>k.dataset.urutan=i);function urutProduk(arah){if(!arah)return;let grid=document.getElementById('productGrid');let kartu=[...grid.children];let harga=k=>{let m=k.textContent.match(/Rp\s*([\d.]+)/);return m?parseInt(m[1].replace(/\./g,'')):0};if(arah==='featured'){kartu.sort((a,b)=>a.dataset.urutan-b.dataset.urutan);}else if(arah==='nama'){kartu.sort((a,b)=>a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent));}else kartu.sort((a,b)=>arah==='murah'?harga(a)-harga(b):harga(b)-harga(a));kartu.forEach(k=>grid.appendChild(k));}function filterKategori(btn,kata){document.querySelector('.products input').value='';document.querySelectorAll('.filter-btn').forEach(b=>{b.style.background='transparent';b.style.color='#fff'});btn.style.background='#E8E8E8';btn.style.color='#000';cariProduk(kata);}function cariProduk(kata){
-  kata=kata.toLowerCase();
-  let ketemu=0;
-  document.querySelectorAll('.product-card').forEach(function(card){
-    let cocok=card.textContent.toLowerCase().includes(kata);
-    card.style.display=cocok?'':'none';
-    if(cocok)ketemu++;
-  });
-  document.getElementById('tidak-ada').style.display=ketemu===0?'block':'none';document.getElementById('jumlah-produk').textContent=ketemu+(ketemu===1?' PRODUCT':' PRODUCTS');
+    </div>`;
+  }).join('');
+  updateBag();
 }
-let q=new URLSearchParams(location.search).get('q');if(q){q=q.toLowerCase().replace('jaket','jacket').replace('celana','pants');document.querySelector(' .products input').value=q;cariProduk(q);}
-</script>
-<script>
-(function(){
-let lang=localStorage.getItem('aerthorn_lang')||'id';
-const kamus={'SHOP AERTHORN':'BELANJA AERTHORN','SEARCH PRODUCT...':'CARI PRODUK...','SORT BY':'URUTKAN','ALL PRODUCTS':'SEMUA PRODUK','NEWEST':'TERBARU','PRICE: LOW TO HIGH':'HARGA: RENDAH KE TINGGI','PRICE: HIGH TO LOW':'HARGA: TINGGI KE RENDAH','PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','SEGERA HADIR':'COMING SOON','Produk tidak ditemukan.':'Product not found.','Menu':'Menu','Shop':'Belanja','Home':'Beranda','Akun':'Akun','LIMITED DROP PRE-ORDER':'REGULER','KUOTA PO: 100 PCS':'PRODUK REGULER'};
-const balik={};for(let k in kamus)balik[kamus[k]]=k;
-// label pants selalu reguler, dua bahasa
-function benerinPants(){
- document.querySelectorAll('*').forEach(e=>{
-  if(e.children.length===0){
-   let t=e.innerText?e.innerText.trim():'';
-   if(t==='LIMITED DROP PRE-ORDER')e.innerText=(lang==='id'?'REGULER':'REGULAR');
-   if(t==='KUOTA PO: 100 PCS')e.innerText=(lang==='id'?'PRODUK REGULER':'REGULAR PRODUCT');
-  }
- });
-}
-function terjemah(){
- let peta=(lang==='id')?{...balik,...Object.fromEntries(Object.entries(kamus).filter(([k])=>['PILIH UKURAN','DROP DITUTUP','SEGERA HADIR','Produk tidak ditemukan.','Akun'].includes(k)).map(([k,v])=>[v,k]))}:kamus;
- // mode ID: Inggris->Indo, mode EN: Indo->Inggris
- peta=(lang==='id')?Object.fromEntries(Object.entries(kamus).map(([k,v])=>[k,v])):balik;
- if(lang==='en'){peta={...balik,'PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','SEGERA HADIR':'COMING SOON','Produk tidak ditemukan.':'Product not found.','Belanja':'Shop','Beranda':'Home','Akun':'Account','REGULER':'REGULAR','PRODUK REGULER':'REGULAR PRODUCT'};}
- else{peta={...kamus,'CHOOSE SIZE':'PILIH UKURAN','DROP CLOSED':'DROP DITUTUP','COMING SOON':'SEGERA HADIR','Product not found.':'Produk tidak ditemukan.','Account':'Akun','REGULAR':'REGULER','REGULAR PRODUCT':'PRODUK REGULER'};}
- let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
- while(n=jalan.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
- document.querySelectorAll('input').forEach(i=>{if((i.placeholder||'').match(/cari|search/i))i.placeholder=(lang==='id'?'Cari produk...':'Search product...');});
- benerinPants();
- // tambah XXL kalau belum ada
- document.querySelectorAll('.sizes').forEach(s=>{
-  if(![...s.children].some(b=>b.innerText.trim()==='XXL')){
-   let b=s.children[s.children.length-1].cloneNode(true);b.innerText='XXL';s.appendChild(b);
-  }
- });
-}
-let bar=document.createElement('div');
-bar.style.cssText='position:fixed;top:10px;right:12px;z-index:9999;background:#111;color:#fff;padding:6px 10px;border:1px solid #444;font-size:13px;letter-spacing:1px';
-bar.innerHTML='<span id="lg-id" style="cursor:pointer">ID</span> | <span id="lg-en" style="cursor:pointer">EN</span>';
-document.body.appendChild(bar);
-function tandai(){document.getElementById('lg-id').style.fontWeight=(lang==='id'?'bold':'normal');document.getElementById('lg-en').style.fontWeight=(lang==='en'?'bold':'normal');}
-document.getElementById('lg-id').onclick=()=>{lang='id';localStorage.setItem('aerthorn_lang','id');tandai();terjemah();};
-document.getElementById('lg-en').onclick=()=>{lang='en';localStorage.setItem('aerthorn_lang','en');tandai();terjemah();};
-tandai();setInterval(terjemah,700);terjemah();
-})();
-</script>
-  <script>
-(function(){
-let lang=localStorage.getItem('aerthorn_lang')||'id';
-const kamus={'SHOP AERTHORN':'BELANJA AERTHORN','SEARCH PRODUCT...':'CARI PRODUK...','SORT BY':'URUTKAN','ALL PRODUCTS':'SEMUA PRODUK','NEWEST':'TERBARU','PRICE: LOW TO HIGH':'HARGA: RENDAH KE TINGGI','PRICE: HIGH TO LOW':'HARGA: TINGGI KE RENDAH','PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','SEGERA HADIR':'COMING SOON','Produk tidak ditemukan.':'Product not found.','Menu':'Menu','Shop':'Belanja','Home':'Beranda','Akun':'Akun','LIMITED DROP PRE-ORDER':'REGULER','KUOTA PO: 100 PCS':'PRODUK REGULER'};
-const balik={};for(let k in kamus)balik[kamus[k]]=k;
-// label pants selalu reguler, dua bahasa
-function benerinPants(){
- document.querySelectorAll('*').forEach(e=>{
-  if(e.children.length===0){
-   let t=e.innerText?e.innerText.trim():'';
-   if(t==='LIMITED DROP PRE-ORDER')e.innerText=(lang==='id'?'REGULER':'REGULAR');
-   if(t==='KUOTA PO: 100 PCS')e.innerText=(lang==='id'?'PRODUK REGULER':'REGULAR PRODUCT');
-  }
- });
-}
-function terjemah(){
- let peta=(lang==='id')?{...balik,...Object.fromEntries(Object.entries(kamus).filter(([k])=>['PILIH UKURAN','DROP DITUTUP','SEGERA HADIR','Produk tidak ditemukan.','Akun'].includes(k)).map(([k,v])=>[v,k]))}:kamus;
- // mode ID: Inggris->Indo, mode EN: Indo->Inggris
- peta=(lang==='id')?Object.fromEntries(Object.entries(kamus).map(([k,v])=>[k,v])):balik;
- if(lang==='en'){peta={...balik,'PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','SEGERA HADIR':'COMING SOON','Produk tidak ditemukan.':'Product not found.','Belanja':'Shop','Beranda':'Home','Akun':'Account','REGULER':'REGULAR','PRODUK REGULER':'REGULAR PRODUCT'};}
- else{peta={...kamus,'CHOOSE SIZE':'PILIH UKURAN','DROP CLOSED':'DROP DITUTUP','COMING SOON':'SEGERA HADIR','Product not found.':'Produk tidak ditemukan.','Account':'Akun','REGULAR':'REGULER','REGULAR PRODUCT':'PRODUK REGULER'};}
- let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
- while(n=jalan.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
- document.querySelectorAll('input').forEach(i=>{if((i.placeholder||'').match(/cari|search/i))i.placeholder=(lang==='id'?'Cari produk...':'Search product...');});
- benerinPants();
- // tambah XXL kalau belum ada
- document.querySelectorAll('.sizes').forEach(s=>{
-  if(![...s.children].some(b=>b.innerText.trim()==='XXL')){
-   let b=s.children[s.children.length-1].cloneNode(true);b.innerText='XXL';s.appendChild(b);
-  }
- });
-}
-let bar=document.createElement('div');
-bar.style.cssText='position:fixed;top:10px;right:12px;z-index:9999;background:#111;color:#fff;padding:6px 10px;border:1px solid #444;font-size:13px;letter-spacing:1px';
-bar.innerHTML='<span id="lg-id" style="cursor:pointer">ID</span> | <span id="lg-en" style="cursor:pointer">EN</span>';
-document.body.appendChild(bar);
-function tandai(){document.getElementById('lg-id').style.fontWeight=(lang==='id'?'bold':'normal');document.getElementById('lg-en').style.fontWeight=(lang==='en'?'bold':'normal');}
-document.getElementById('lg-id').onclick=()=>{lang='id';localStorage.setItem('aerthorn_lang','id');tandai();terjemah();};
-document.getElementById('lg-en').onclick=()=>{lang='en';localStorage.setItem('aerthorn_lang','en');tandai();terjemah();};
-tandai();setInterval(terjemah,700);terjemah();
-})();
-</script>
-<script>
-(function(){
-function lang(){return localStorage.getItem('aerthorn_lang')||'id';}
-const keID={'THE COLLECTION':'KOLEKSI','SHOP':'BELANJA','Not for everyone. Made for the few.':'Bukan untuk semua orang. Dibuat untuk yang terpilih.','ALL':'SEMUA','MEN':'PRIA','JACKET':'JAKET','PANTS':'CELANA','WOMEN':'WANITA','3 PRODUCTS':'3 PRODUK','FEATURED':'UNGGULAN','SORT BY':'URUTKAN','MEN COLLECTION':'KOLEKSI PRIA','WOMEN COLLECTION':'KOLEKSI WANITA','ESSENTIAL COLLECTION':'KOLEKSI ESENSIAL','DROP CLOSED':'DROP DITUTUP','CHOOSE SIZE':'PILIH UKURAN','HOME':'BERANDA','LIMITED':'TERBATAS','CONTACT':'KONTAK','BUILT FOR EXCELLENCE':'DIBANGUN UNTUK KEUNGGULAN','© 2026 AERTHORN. ALL RIGHTS RESERVED.':'© 2026 AERTHORN. SELURUH HAK CIPTA DILINDUNGI.'};
-const keEN={};for(let k in keID)keEN[keID[k]]=k;
-Object.assign(keEN,{'Shell jacket tahan angin dan hujan untuk pendakian.':'Windproof and rainproof shell jacket for hiking.','Shell jacket ringan dengan potongan khusus perempuan.':'Lightweight shell jacket with a women-specific cut.','Celana outdoor ringan, bebas bergerak di segala medan.':'Lightweight outdoor pants, free to move on any terrain.','PILIH UKURAN':'CHOOSE SIZE','DROP DITUTUP':'DROP CLOSED','REGULER':'REGULAR','PRODUK REGULER':'REGULAR PRODUCT'});
-Object.assign(keID,{'Windproof and rainproof shell jacket for hiking.':'Shell jacket tahan angin dan hujan untuk pendakian.','Lightweight shell jacket with a women-specific cut.':'Shell jacket ringan dengan potongan khusus perempuan.','Lightweight outdoor pants, free to move on any terrain.':'Celana outdoor ringan, bebas bergerak di segala medan.','REGULAR':'REGULER','REGULAR PRODUCT':'PRODUK REGULER'});
-function jalan(){
- let id=lang()==='id',peta=id?keID:keEN;
- let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
- while(n=w.nextNode()){let t=n.nodeValue.trim();if(peta[t])n.nodeValue=n.nodeValue.replace(t,peta[t]);}
- // pants selalu reguler
- document.querySelectorAll('*').forEach(e=>{
-  if(e.children.length===0&&e.innerText&&e.innerText.includes('AERTHORN PANTS')){
-   let card=e;for(let i=0;i<5&&card.parentElement;i++)card=card.parentElement;
-   card.querySelectorAll('*').forEach(x=>{
-    if(x.children.length===0&&x.innerText&&x.innerText.includes('LIMITED DROP'))x.innerText=id?'REGULER':'REGULAR';
-   });
-  }
- });
-}
-setInterval(jalan,200);jalan();
-})();
-</script>
-  <script>
-(function(){
-function lang(){return localStorage.getItem('aerthorn_lang')||'id';}
-function kartu(el){
- let c=el;
- for(let i=0;i<6&&c.parentElement;i++){
-  c=c.parentElement;
-  let judul=[...c.querySelectorAll('*')].filter(x=>x.children.length===0&&/ANTLER SHELL|AERTHORN PANTS/.test(x.innerText||''));
-  if(judul.length===1&&(c.innerText||'').includes('DROP'))return c;
- }
- return null;
-}
-function jalan(){
- document.querySelectorAll('*').forEach(e=>{
-  if(e.children.length!==0)return;
-  let t=(e.innerText||'').trim();
-  let pants=t==='AERTHORN PANTS';
-  let jaket=t.startsWith('ANTLER SHELL');
-  if(!pants&&!jaket)return;
-  let c=kartu(e);if(!c)return;
-  c.querySelectorAll('*').forEach(x=>{
-   if(x.children.length!==0)return;
-   let s=(x.innerText||'').trim();
-   if(['REGULER','REGULAR','LIMITED DROP · PRE-ORDER','LIMITED DROP'].includes(s)){
-    x.innerText=pants?(lang()==='id'?'REGULER':'REGULAR'):'LIMITED DROP · PRE-ORDER';
-   }
-  });
- });
-}
-setInterval(jalan,100);jalan();
-})();
-</script>
-<script>
-document.addEventListener('click',function(e){
- let t=(e.target.innerText||'').trim();
- if(t==='EN'||t==='ID'){
-  localStorage.setItem('aerthorn_lang',t.toLowerCase());
-  location.reload();
- }
-},true);
-</script>
-<script>
-setTimeout(function(){
- for(let i=1;i<10000;i++)clearInterval(i);
-},800);
-</script>
-<script>
-setTimeout(function(){
- let id=(localStorage.getItem('aerthorn_lang')||'id')==='id';
- document.querySelectorAll('*').forEach(e=>{
-  if(e.children.length!==0)return;
-  let t=(e.innerText||'').trim();
-  let pants=t==='AERTHORN PANTS';
-  let jaket=t.startsWith('ANTLER SHELL');
-  if(!pants&&!jaket)return;
-  let c=e;
-  for(let i=0;i<6&&c.parentElement;i++){
-   c=c.parentElement;
-   let label=[...c.querySelectorAll('*')].find(x=>x.children.length===0&&['REGULER','REGULAR','LIMITED DROP · PRE-ORDER'].includes((x.innerText||'').trim()));
-   let judul=[...c.querySelectorAll('*')].filter(x=>x.children.length===0&&/ANTLER SHELL|AERTHORN PANTS/.test(x.innerText||''));
-   if(label&&judul.length===1){
-    label.innerText=pants?(id?'REGULER':'REGULAR'):'LIMITED DROP · PRE-ORDER';
-    break;
-   }
-  }
- });
-},1000);
-</script>
-<script>
-(function(){
-let id=(localStorage.getItem('aerthorn_lang')||'id')==='id';
-let kunci=setInterval(function(){
- for(let i=1;i<10000;i++){if(i!==kunci)clearInterval(i);}
- document.querySelectorAll('*').forEach(e=>{
-  if(e.children.length!==0)return;
-  let t=(e.innerText||'').trim();
-  let pants=t==='AERTHORN PANTS';
-  let jaket=t.startsWith('ANTLER SHELL');
-  if(!pants&&!jaket)return;
-  let c=e;
-  for(let i=0;i<6&&c.parentElement;i++){
-   c=c.parentElement;
-   let label=[...c.querySelectorAll('*')].find(x=>x.children.length===0&&['REGULER','REGULAR','LIMITED DROP · PRE-ORDER'].includes((x.innerText||'').trim()));
-   let judul=[...c.querySelectorAll('*')].filter(x=>x.children.length===0&&/ANTLER SHELL|AERTHORN PANTS/.test(x.innerText||''));
-   if(label&&judul.length===1){
-    let mau=pants?(id?'REGULER':'REGULAR'):'LIMITED DROP · PRE-ORDER';
-    if(label.innerText!==mau)label.innerText=mau;
-    break;
-   }
-  }
- });
-},50);
-setTimeout(()=>clearInterval(kunci),5000);
-})();
+const q=new URLSearchParams(location.search).get('q');
+if(q)document.getElementById('cari').value=q;
+render();
 </script>
 </body>
 </html>
