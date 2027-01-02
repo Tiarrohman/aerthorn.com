@@ -117,12 +117,25 @@ document.getElementById("p-price").textContent=p.price;
 document.getElementById("p-desc").textContent=p.desc;
 document.getElementById("p-stok").innerHTML="KUOTA PRE-ORDER<br>"+kuotaPO+" pcs untuk semua ukuran<br>Estimasi produksi 30 hari setelah PO tutup";
 
-/* ===== PENGATURAN PO, PROMO & SENSOR DARI ADMIN ===== */
+/* ===== PENGATURAN PO, JADWAL, PROMO & SENSOR DARI ADMIN ===== */
 let SET=null,EARLY_TERPAKAI=0,DISKON=0,LABEL_PROMO="";
 function hargaFinal(){return Math.round(mentah.harga*(100-DISKON)/100);}
-function poBuka(){return !!(SET&&SET.po_open);}
+function poBuka(){
+ if(!SET||!SET.po_open)return false;
+ const sekarang=Date.now();
+ if(SET.po_mulai&&sekarang<new Date(SET.po_mulai).getTime())return false;
+ if(SET.po_selesai&&sekarang>=new Date(SET.po_selesai).getTime())return false;
+ return true;
+}
+function teksJadwal(){
+ const fmt=iso=>new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ if(SET&&SET.po_open&&SET.po_mulai&&Date.now()<new Date(SET.po_mulai).getTime())
+  return "PO DIBUKA "+fmt(SET.po_mulai);
+ if(poBuka()&&SET.po_selesai)
+  return "PRE-ORDER OPEN · DITUTUP "+fmt(SET.po_selesai);
+ return poBuka()?"PRE-ORDER OPEN":"PO CLOSED";
+}
 function terapkanPengaturan(){
- /* sensor: PO CLOSED = blur, PO OPEN = jelas */
  document.getElementById("p-foto").classList.toggle("sensor",!poBuka());
  document.getElementById("p-price").style.filter=poBuka()?"none":"blur(6px)";
  const b=document.getElementById("p-buy");
@@ -142,14 +155,13 @@ function terapkanPengaturan(){
  document.getElementById("p-price").innerHTML=DISKON>0
   ?"<s>"+formatRupiah(mentah.harga)+"</s>"+formatRupiah(hargaFinal())
   :formatRupiah(mentah.harga);
- document.getElementById("p-promo").textContent=LABEL_PROMO;
+ document.getElementById("p-promo").textContent=poBuka()?LABEL_PROMO:"";
  if(poBuka()){
   b.disabled=false;b.textContent="ADD TO BAG";
-  poEl.textContent=(isLimited?"LIMITED DROP":"REGULAR")+" · PRE-ORDER OPEN";
  }else{
   b.disabled=true;b.textContent="PO CLOSED";
-  poEl.textContent=(isLimited?"LIMITED DROP":"REGULAR")+" · PO CLOSED";
  }
+ poEl.textContent=(isLimited?"LIMITED DROP":"REGULAR")+" · "+teksJadwal();
 }
 fetch('https://pdcyudpmlzbfujslonxs.supabase.co/rest/v1/rpc/ambil_pengaturan_toko',{
  method:'POST',
