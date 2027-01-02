@@ -209,8 +209,10 @@ function updateCountdown(){
   else if(poBuka()&&SET.po_selesai)teks=sisaWaktu(SET.po_selesai,idLang);
  }
  document.getElementById('drop-countdown').textContent=teks;
- if(statusTerakhir!==null&&statusTerakhir!==poBuka())renderProduk();
- statusTerakhir=poBuka();
+ const statusSekarang=poBuka();
+ const berubah=statusTerakhir!==null&&statusTerakhir!==statusSekarang;
+ statusTerakhir=statusSekarang;
+ if(berubah)renderProduk();
 }
 function diskonBerlaku(){
  let kandidat=[];
