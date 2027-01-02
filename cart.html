@@ -70,12 +70,12 @@ function ubah(i,d){
     const p=ambilProduk().find(x=>x.nama===cart[i].nama);
     if(p){
       const limited=(typeof PRODUK_LIMITED!=='undefined')&&PRODUK_LIMITED.includes(p.slug);
-      if(limited&&(typeof DROP_TUTUP!=='undefined')&&new Date(DROP_TUTUP)<=new Date()){
-        alert('LIMITED DROP CLOSED');return;
+      if((typeof DROP_TUTUP!=='undefined')&&new Date(DROP_TUTUP)<=new Date()){
+        alert(limited?'LIMITED DROP CLOSED':'PO CLOSED');return;
       }
       const batas=limited?((typeof KUOTA_PO!=='undefined')?KUOTA_PO:100):((p.stokUkuran||{})[String(cart[i].ukuran).trim()]||0);
       const sudah=cart.filter(x=>x.nama===cart[i].nama&&(limited||x.ukuran===cart[i].ukuran)).reduce((s,x)=>s+(+x.qty||1),0);
-      if(sudah>=batas){alert((limited?'Kuota PO tinggal ':'Stok tinggal ')+batas);return;}
+      if(sudah>=batas){alert('Kuota PO tinggal '+batas);return;}
     }
   }
   cart[i].qty=(+cart[i].qty||1)+d;
