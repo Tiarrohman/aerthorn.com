@@ -201,11 +201,9 @@ function lembarQR(){
   const list=semuaKode();
   if(!list.length)return alert('Belum ada kode');
   const w=window.open('','_blank');
-  w.document.write('<html><body style="font-family:sans-serif">'+list.map(k=>{
-    const url=location.origin+'/?kode='+encodeURIComponent(k.kode);
-    return `<div style="display:inline-block;text-align:center;margin:10px">
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}"><br>
-      <b>${esc(k.kode)}</b><br>${esc(k.produk||'')}</div>`;
+    w.document.write('<html><body style="font-family:sans-serif">'+list.map(k=>{
+    const url=location.origin+'/verifikasi.html?kode='+encodeURIComponent(k.kode);
+    return `<div style="display:inline-block;text-align:center;margin:10px"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}"><br><b>${esc(k.kode)}</b><br>${esc(k.produk||'')}</div>`;
   }).join('')+'</body></html>');
   w.document.close();
 }
